@@ -1,1 +1,257 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Folio Market Light Mode (Default) — WCAG AA balanced contrast */
+  --background: #fafafa;
+  --foreground: #111318;
+  --card: #ffffff;
+  --card-foreground: #111318;
+  --popover: #ffffff;
+  --popover-foreground: #111318;
+  --surface: #f2f3f5;
+  --surface-foreground: #111318;
+  --primary: #d95d39;
+  --primary-hover: #c34d2b;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f1f4;
+  --secondary-foreground: #181b22;
+  --muted: #f2f3f5;
+  --muted-foreground: #595e6a;
+  --accent: #f3ece9;
+  --accent-foreground: #9b381b;
+  --destructive: #c9342c;
+  --destructive-foreground: #ffffff;
+  --border: #e4e6eb;
+  --input: #d8dce3;
+  --ring: #d95d39;
+  --radius: 0.75rem;
+}
+
+.dark {
+  /* Folio Market Dark Mode — Deep graphite surfaces with warm terracotta accent */
+  --background: #0e1013;
+  --foreground: #f4f5f7;
+  --card: #171a20;
+  --card-foreground: #f4f5f7;
+  --popover: #171a20;
+  --popover-foreground: #f4f5f7;
+  --surface: #1f232c;
+  --surface-foreground: #f4f5f7;
+  --primary: #d95d39;
+  --primary-hover: #e56c49;
+  --primary-foreground: #ffffff;
+  --secondary: #222630;
+  --secondary-foreground: #f4f5f7;
+  --muted: #1e222a;
+  --muted-foreground: #9ea5b3;
+  --accent: #2c1e1a;
+  --accent-foreground: #f29478;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --border: #272b34;
+  --input: #313642;
+  --ring: #e56c49;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-instrument-sans), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-sora), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* Rotating rainbow accent border for featured interactive elements */
+@property --rainbow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rainbow-border-spin {
+  to {
+    --rainbow-angle: 360deg;
+  }
+}
+
+.rainbow-border-hover,
+.rainbow-border-always {
+  position: relative;
+  isolation: isolate;
+}
+
+.rainbow-border-hover::before,
+.rainbow-border-always::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--rainbow-angle),
+    #4285f4,
+    #34a853,
+    #fbbc05,
+    #ea4335,
+    #4285f4
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  z-index: 2;
+}
+
+.rainbow-border-hover::after,
+.rainbow-border-always::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--rainbow-angle),
+    #4285f4,
+    #34a853,
+    #fbbc05,
+    #ea4335,
+    #4285f4
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: blur(2px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  z-index: 1;
+}
+
+.rainbow-border-hover:hover:not(:disabled)::before,
+.rainbow-border-hover:focus-within::before,
+.rainbow-border-always::before {
+  opacity: 1;
+  animation: rainbow-border-spin 2.2s linear infinite;
+}
+
+.rainbow-border-hover:hover:not(:disabled)::after,
+.rainbow-border-hover:focus-within::after,
+.rainbow-border-always::after {
+  opacity: 0.22;
+  animation: rainbow-border-spin 2.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rainbow-border-hover:hover:not(:disabled)::before,
+  .rainbow-border-hover:hover:not(:disabled)::after,
+  .rainbow-border-hover:focus-within::before,
+  .rainbow-border-hover:focus-within::after,
+  .rainbow-border-always::before,
+  .rainbow-border-always::after {
+    animation: none !important;
+  }
+}

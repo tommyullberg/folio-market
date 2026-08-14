@@ -10,15 +10,20 @@
     "start": "next start",
     "check": "tsc --noEmit",
     "lint": "oxlint --type-aware --deny-warnings src",
-    "type-coverage": "type-coverage --project tsconfig.json --detail --at-least 99",
+    "type-coverage": "type-coverage --project tsconfig.json --ignore-files \".next/**\" --detail --at-least 99",
     "test": "vitest --reporter=tree",
     "test:once": "vitest run --reporter=tree",
     "quality": "npm run lint && npm run check && npm run type-coverage && npm run test:once && npm run build"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "^1.5.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.89.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.0.0",
