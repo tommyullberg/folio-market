@@ -3,6 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light dark;
+  accent-color: var(--primary);
+
   /* Folio Market Light Mode (Default) — WCAG AA balanced contrast */
   --background: #fafafa;
   --foreground: #111318;
@@ -27,9 +30,50 @@
   --input: #d8dce3;
   --ring: #d95d39;
   --radius: 0.75rem;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+.light {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: #0e1013;
+    --foreground: #f4f5f7;
+    --card: #171a20;
+    --card-foreground: #f4f5f7;
+    --popover: #171a20;
+    --popover-foreground: #f4f5f7;
+    --surface: #1f232c;
+    --surface-foreground: #f4f5f7;
+    --primary: #d95d39;
+    --primary-hover: #e56c49;
+    --primary-foreground: #ffffff;
+    --secondary: #222630;
+    --secondary-foreground: #f4f5f7;
+    --muted: #1e222a;
+    --muted-foreground: #9ea5b3;
+    --accent: #2c1e1a;
+    --accent-foreground: #f29478;
+    --destructive: #e5484d;
+    --destructive-foreground: #ffffff;
+    --border: #272b34;
+    --input: #313642;
+    --ring: #e56c49;
+  }
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Folio Market Dark Mode — Deep graphite surfaces with warm terracotta accent */
   --background: #0e1013;
   --foreground: #f4f5f7;

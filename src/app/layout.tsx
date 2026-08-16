@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans, Sora } from "next/font/google";
 import type { ReactNode } from "react";
+import { THEME_INIT_SCRIPT } from "@/components/theme/theme-script";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -43,8 +45,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
       className={`${instrumentSans.variable} ${sora.variable} ${ibmPlexMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
