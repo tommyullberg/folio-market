@@ -3,7 +3,7 @@ import { defineConfig } from "drizzle-kit";
 
 const databaseUrl =
   process.env.DATABASE_URL ??
-  "postgresql://postgres:postgres@localhost:5432/folio_market";
+  "postgresql://postgres:postgres@localhost:5433/folio_market";
 
 export default defineConfig({
   schema: "./src/db/schema.ts",

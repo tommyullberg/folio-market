@@ -15,6 +15,7 @@
     "test:once": "vitest run --reporter=tree",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
+    "db:seed": "tsx scripts/seed-catalog.ts",
     "db:studio": "drizzle-kit studio",
     "quality": "npm run lint && npm run check && npm run type-coverage && npm run test:once && npm run build"
   },
