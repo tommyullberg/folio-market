@@ -6,28 +6,33 @@
   color-scheme: light dark;
   accent-color: var(--primary);
 
-  /* Folio Market Light Mode (Default) — WCAG AA balanced contrast */
-  --background: #fafafa;
-  --foreground: #111318;
-  --card: #ffffff;
-  --card-foreground: #111318;
-  --popover: #ffffff;
-  --popover-foreground: #111318;
-  --surface: #f2f3f5;
-  --surface-foreground: #111318;
+  /* Folio Market Light Mode (Warm Stone & Charcoal) — Glare-free WCAG AA contrast */
+  --background: #edeae4;
+  --foreground: #1c1b19;
+  --card: #f7f5f0;
+  --card-foreground: #1c1b19;
+  --popover: #f7f5f0;
+  --popover-foreground: #1c1b19;
+  --surface: #e3dfd7;
+  --surface-foreground: #1c1b19;
+  --chrome: #222220;
+  --chrome-foreground: #f5f4f0;
+  --chrome-muted: #a9a69f;
+  --chrome-surface: #2e2e2b;
+  --chrome-border: #363632;
   --primary: #d95d39;
   --primary-hover: #c34d2b;
   --primary-foreground: #ffffff;
-  --secondary: #f0f1f4;
-  --secondary-foreground: #181b22;
-  --muted: #f2f3f5;
-  --muted-foreground: #595e6a;
-  --accent: #f3ece9;
-  --accent-foreground: #9b381b;
-  --destructive: #c9342c;
+  --secondary: #e3dfd7;
+  --secondary-foreground: #1c1b19;
+  --muted: #e5e1d9;
+  --muted-foreground: #57534c;
+  --accent: #efe4de;
+  --accent-foreground: #963418;
+  --destructive: #c42f28;
   --destructive-foreground: #ffffff;
-  --border: #e4e6eb;
-  --input: #d8dce3;
+  --border: #d5d0c6;
+  --input: #c9c3b8;
   --ring: #d95d39;
   --radius: 0.75rem;
 
@@ -54,6 +59,11 @@
     --popover-foreground: #f4f5f7;
     --surface: #1f232c;
     --surface-foreground: #f4f5f7;
+    --chrome: #13161b;
+    --chrome-foreground: #f4f5f7;
+    --chrome-muted: #9ea5b3;
+    --chrome-surface: #1d2129;
+    --chrome-border: #272b34;
     --primary: #d95d39;
     --primary-hover: #e56c49;
     --primary-foreground: #ffffff;
@@ -83,6 +93,11 @@
   --popover-foreground: #f4f5f7;
   --surface: #1f232c;
   --surface-foreground: #f4f5f7;
+  --chrome: #13161b;
+  --chrome-foreground: #f4f5f7;
+  --chrome-muted: #9ea5b3;
+  --chrome-surface: #1d2129;
+  --chrome-border: #272b34;
   --primary: #d95d39;
   --primary-hover: #e56c49;
   --primary-foreground: #ffffff;
@@ -108,6 +123,11 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
+  --color-chrome: var(--chrome);
+  --color-chrome-foreground: var(--chrome-foreground);
+  --color-chrome-muted: var(--chrome-muted);
+  --color-chrome-surface: var(--chrome-surface);
+  --color-chrome-border: var(--chrome-border);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);

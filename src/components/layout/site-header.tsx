@@ -12,7 +12,8 @@ import {
 } from "@/components/layout/navigation-data";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { NavLink } from "@/components/ui/nav-link";
+import { ActionTooltip } from "@/components/ui/tooltip";
 
 export interface SiteHeaderProps {
   wishlistCount?: number;
@@ -26,25 +27,27 @@ export function SiteHeader({ wishlistCount = 0, cartCount = 0 }: SiteHeaderProps
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-chrome-border bg-chrome/95 text-chrome-foreground backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 lg:gap-8">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={drawerOpen}
-              aria-controls={drawerId}
-              className="rounded-full lg:hidden"
-            >
-              <Menu className="size-5" aria-hidden="true" />
-            </Button>
+            <ActionTooltip label="Open menu">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={drawerOpen}
+                aria-controls={drawerId}
+                className="rounded-full text-chrome-foreground hover:bg-white/10 lg:hidden"
+              >
+                <Menu className="size-5" aria-hidden="true" />
+              </Button>
+            </ActionTooltip>
 
             <Link
               href="/"
-              className="font-heading text-lg font-bold tracking-[0.18em] text-foreground uppercase transition-opacity hover:opacity-80"
+              className="font-heading text-lg font-bold tracking-[0.18em] text-chrome-foreground uppercase transition-opacity hover:opacity-80"
             >
               FOLIO
             </Link>
@@ -55,18 +58,9 @@ export function SiteHeader({ wishlistCount = 0, cartCount = 0 }: SiteHeaderProps
                   const active = isNavItemActive(pathname, item);
                   return (
                     <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "relative inline-flex items-center rounded-md px-3 py-2 text-sm transition-colors",
-                          active
-                            ? "font-semibold text-foreground after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary"
-                            : "text-muted-foreground hover:text-foreground",
-                        )}
-                      >
+                      <NavLink href={item.href} variant="header" active={active}>
                         {item.label}
-                      </Link>
+                      </NavLink>
                     </li>
                   );
                 })}
@@ -75,68 +69,80 @@ export function SiteHeader({ wishlistCount = 0, cartCount = 0 }: SiteHeaderProps
           </div>
 
           <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2">
-            <HeaderSearchForm className="hidden w-full max-w-xs md:block xl:max-w-sm" />
+            <HeaderSearchForm
+              surface="chrome"
+              className="hidden w-full max-w-xs md:block xl:max-w-sm"
+            />
 
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="rounded-full md:hidden"
-            >
-              <Link href="/search" aria-label="Search catalog">
-                <Search className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-
-            <ThemeToggle variant="icon" />
-
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="relative hidden rounded-full sm:inline-flex"
-            >
-              <Link
-                href="/wishlist"
-                aria-label={
-                  wishlistCount > 0
-                    ? `Saved items, ${wishlistCount} in wishlist`
-                    : "Saved items"
-                }
-                aria-current={pathname === "/wishlist" ? "page" : undefined}
+            <ActionTooltip label="Search catalog">
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="rounded-full text-chrome-foreground hover:bg-white/10 md:hidden"
               >
-                <Heart className="size-4" aria-hidden="true" />
-                {wishlistCount > 0 ? (
-                  <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-secondary px-1 font-mono text-[10px] font-semibold text-secondary-foreground ring-2 ring-background">
-                    {wishlistCount > 99 ? "99+" : wishlistCount}
-                  </span>
-                ) : null}
-              </Link>
-            </Button>
+                <Link href="/search" aria-label="Search catalog">
+                  <Search className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </ActionTooltip>
 
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="relative rounded-full"
-            >
-              <Link
-                href="/cart"
-                aria-label={
-                  cartCount > 0
-                    ? `Shopping bag, ${cartCount} items`
-                    : "Shopping bag"
-                }
-                aria-current={pathname === "/cart" ? "page" : undefined}
+            <ThemeToggle
+              variant="icon"
+              className="text-chrome-foreground hover:bg-white/10"
+            />
+
+            <ActionTooltip label="Saved items">
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="relative hidden rounded-full text-chrome-foreground hover:bg-white/10 sm:inline-flex"
               >
-                <ShoppingBag className="size-4" aria-hidden="true" />
-                {cartCount > 0 ? (
-                  <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold text-primary-foreground ring-2 ring-background">
-                    {cartCount > 99 ? "99+" : cartCount}
-                  </span>
-                ) : null}
-              </Link>
-            </Button>
+                <Link
+                  href="/wishlist"
+                  aria-label={
+                    wishlistCount > 0
+                      ? `Saved items, ${wishlistCount} in wishlist`
+                      : "Saved items"
+                  }
+                  aria-current={pathname === "/wishlist" ? "page" : undefined}
+                >
+                  <Heart className="size-4" aria-hidden="true" />
+                  {wishlistCount > 0 ? (
+                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-chrome-surface px-1 font-mono text-[10px] font-semibold text-chrome-foreground ring-2 ring-chrome">
+                      {wishlistCount > 99 ? "99+" : wishlistCount}
+                    </span>
+                  ) : null}
+                </Link>
+              </Button>
+            </ActionTooltip>
+
+            <ActionTooltip label="Shopping bag">
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="relative rounded-full text-chrome-foreground hover:bg-white/10"
+              >
+                <Link
+                  href="/cart"
+                  aria-label={
+                    cartCount > 0
+                      ? `Shopping bag, ${cartCount} items`
+                      : "Shopping bag"
+                  }
+                  aria-current={pathname === "/cart" ? "page" : undefined}
+                >
+                  <ShoppingBag className="size-4" aria-hidden="true" />
+                  {cartCount > 0 ? (
+                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold text-primary-foreground ring-2 ring-chrome">
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </span>
+                  ) : null}
+                </Link>
+              </Button>
+            </ActionTooltip>
           </div>
         </div>
       </header>

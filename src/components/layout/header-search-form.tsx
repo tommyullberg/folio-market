@@ -8,10 +8,15 @@ import { cn } from "@/lib/utils";
 
 export interface HeaderSearchFormProps {
   className?: string;
+  surface?: "default" | "chrome";
   onSubmitted?: () => void;
 }
 
-export function HeaderSearchForm({ className, onSubmitted }: HeaderSearchFormProps) {
+export function HeaderSearchForm({
+  className,
+  surface = "default",
+  onSubmitted,
+}: HeaderSearchFormProps) {
   const router = useRouter();
   const inputId = useId();
   const [query, setQuery] = useState("");
@@ -33,12 +38,24 @@ export function HeaderSearchForm({ className, onSubmitted }: HeaderSearchFormPro
       onSubmit={handleSubmit}
       className={cn("rainbow-border-hover rounded-full", className)}
     >
-      <div className="relative flex items-center rounded-full border border-border bg-surface transition-colors focus-within:border-transparent focus-within:bg-card">
+      <div
+        className={cn(
+          "relative flex items-center rounded-full border transition-colors focus-within:border-transparent",
+          surface === "chrome"
+            ? "border-white/20 bg-white/10 focus-within:bg-white/15"
+            : "border-border bg-surface focus-within:bg-card",
+        )}
+      >
         <label htmlFor={inputId} className="sr-only">
           Search products
         </label>
         <Search
-          className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground"
+          className={cn(
+            "pointer-events-none absolute left-3.5 size-4",
+            surface === "chrome"
+              ? "text-chrome-foreground/75"
+              : "text-muted-foreground",
+          )}
           aria-hidden="true"
         />
         <input
@@ -49,14 +66,24 @@ export function HeaderSearchForm({ className, onSubmitted }: HeaderSearchFormPro
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search 2,840+ curated products..."
           autoComplete="off"
-          className="h-9 w-full rounded-full bg-transparent pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+          className={cn(
+            "h-9 w-full rounded-full bg-transparent pr-9 pl-10 text-sm focus:outline-none [&::-webkit-search-cancel-button]:appearance-none",
+            surface === "chrome"
+              ? "text-chrome-foreground placeholder:text-chrome-foreground/65"
+              : "text-foreground placeholder:text-muted-foreground",
+          )}
         />
         {query.length > 0 ? (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear search query"
-            className="absolute right-2.5 inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className={cn(
+              "absolute right-2.5 inline-flex size-5 items-center justify-center rounded-full transition-colors",
+              surface === "chrome"
+                ? "text-chrome-muted hover:bg-white/10 hover:text-chrome-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>

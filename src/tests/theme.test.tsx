@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { THEME_STORAGE_KEY } from "@/components/theme/theme-context";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 function mockMatchMedia(prefersDark: boolean): void {
   Object.defineProperty(window, "matchMedia", {
@@ -103,7 +104,9 @@ describe("ThemeProvider and ThemeToggle", () => {
 
     render(
       <ThemeProvider>
-        <ThemeToggle />
+        <TooltipProvider>
+          <ThemeToggle />
+        </TooltipProvider>
       </ThemeProvider>,
     );
 

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    imageSizes: [180, 320, 480],
+    deviceSizes: [640, 960],
     remotePatterns: [
       {
         protocol: "https",

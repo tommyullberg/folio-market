@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMyntraImageUrl } from "@/lib/image-url";
+import { buildMyntraImageUrl, myntraImageLoader } from "@/lib/image-url";
 import {
   healthResponseSchema,
   productQuerySchema,
@@ -34,6 +34,18 @@ describe("buildMyntraImageUrl", () => {
   it("leaves non-Myntra URLs untouched", () => {
     expect(buildMyntraImageUrl("https://cdn.example.com/photo.jpg", "card")).toBe(
       "https://cdn.example.com/photo.jpg",
+    );
+  });
+
+  it("generates direct Myntra CDN URLs in myntraImageLoader without Next proxy", () => {
+    const url = myntraImageLoader({
+      src: "https://assets.myntassets.com/v1/images/style/properties/demo.jpg",
+      width: 640,
+      quality: 80,
+    });
+
+    expect(url).toBe(
+      "https://assets.myntassets.com/h_800,q_80,w_640/v1/images/style/properties/demo.jpg",
     );
   });
 });

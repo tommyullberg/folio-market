@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { THEME_INIT_SCRIPT } from "@/components/theme/theme-script";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -59,18 +60,20 @@ export default function RootLayout({ children }: RootLayoutProps) {
       >
         <QueryProvider>
           <ThemeProvider>
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-            >
-              Skip to main content
-            </a>
-            <SiteHeader />
-            <div id="main-content" className="flex-1">
-              {children}
-            </div>
-            <SiteFooter />
-            <MobileBottomNav />
+            <TooltipProvider>
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+              >
+                Skip to main content
+              </a>
+              <SiteHeader />
+              <div id="main-content" className="flex-1">
+                {children}
+              </div>
+              <SiteFooter />
+              <MobileBottomNav />
+            </TooltipProvider>
           </ThemeProvider>
         </QueryProvider>
       </body>

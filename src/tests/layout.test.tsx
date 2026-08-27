@@ -5,6 +5,7 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const mockPush = vi.fn();
 let mockPathname = "/";
@@ -25,7 +26,9 @@ describe("Site layout navigation", () => {
 
     render(
       <ThemeProvider>
-        <SiteHeader wishlistCount={3} cartCount={2} />
+        <TooltipProvider>
+          <SiteHeader wishlistCount={3} cartCount={2} />
+        </TooltipProvider>
       </ThemeProvider>,
     );
 
@@ -40,7 +43,9 @@ describe("Site layout navigation", () => {
 
     render(
       <ThemeProvider>
-        <SiteHeader />
+        <TooltipProvider>
+          <SiteHeader />
+        </TooltipProvider>
       </ThemeProvider>,
     );
 
@@ -55,7 +60,9 @@ describe("Site layout navigation", () => {
 
     render(
       <ThemeProvider>
-        <SiteHeader />
+        <TooltipProvider>
+          <SiteHeader />
+        </TooltipProvider>
       </ThemeProvider>,
     );
 
