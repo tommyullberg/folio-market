@@ -76,3 +76,28 @@ export function deterministicHash(seed: string): number {
 export function seededUnitFloat(seed: string): number {
   return deterministicHash(seed) / 4294967296;
 }
+
+export function pickRandomSubset<T>(
+  items: readonly T[],
+  count: number,
+  random: () => number = Math.random,
+): T[] {
+  if (count <= 0 || items.length === 0) {
+    return [];
+  }
+
+  const copy = [...items];
+  const limit = Math.min(count, copy.length);
+
+  for (let index = 0; index < limit; index += 1) {
+    const swapIndex = index + Math.floor(random() * (copy.length - index));
+    const current = copy[index];
+    const target = copy[swapIndex];
+    if (current !== undefined && target !== undefined) {
+      copy[index] = target;
+      copy[swapIndex] = current;
+    }
+  }
+
+  return copy.slice(0, limit);
+}

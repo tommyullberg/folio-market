@@ -1,6 +1,7 @@
 import type { FeaturedDepartmentItem } from "@/components/home/department-grid";
 import { HomeView } from "@/components/home/home-view";
 import { queryProducts } from "@/lib/catalog-queries";
+import { pickRandomSubset } from "@/lib/format";
 import { productQuerySchema } from "@/lib/schemas/catalog";
 import { getCurrentSeasonalEditorial } from "@/lib/season";
 
@@ -10,24 +11,24 @@ export default async function HomePage() {
   const editorial = getCurrentSeasonalEditorial();
 
   const [
-    seasonalHeroResult,
-    seasonalTrendingResult,
-    onSaleResult,
+    seasonalHeroPool,
+    seasonalTrendingPool,
+    onSalePool,
     apparelCountResult,
-    apparelPreview,
+    apparelPreviewPool,
     footwearCountResult,
-    footwearPreview,
+    footwearPreviewPool,
     sportsCountResult,
-    sportsPreview,
+    sportsPreviewPool,
     accessoriesCountResult,
-    accessoriesPreview,
+    accessoriesPreviewPool,
   ] = await Promise.all([
     queryProducts(
       productQuerySchema.parse({
         season: editorial.seasonQuery,
         type: editorial.heroTypes,
         inStock: true,
-        limit: 4,
+        limit: 20,
         sort: "rating-desc",
       }),
     ),
@@ -36,7 +37,7 @@ export default async function HomePage() {
         season: editorial.seasonQuery,
         type: editorial.trendingTypes,
         inStock: true,
-        limit: 12,
+        limit: 28,
         sort: "featured",
       }),
     ),
@@ -46,7 +47,7 @@ export default async function HomePage() {
         type: editorial.trendingTypes,
         onSale: true,
         inStock: true,
-        limit: 8,
+        limit: 24,
         sort: "discount-desc",
       }),
     ),
@@ -61,7 +62,7 @@ export default async function HomePage() {
         category: "apparel",
         type: "jackets,sweaters,sweatshirts,shirts",
         inStock: true,
-        limit: 1,
+        limit: 8,
         sort: "rating-desc",
       }),
     ),
@@ -76,7 +77,7 @@ export default async function HomePage() {
         category: "footwear",
         type: "casual-shoes,sports-shoes,formal-shoes",
         inStock: true,
-        limit: 1,
+        limit: 8,
         sort: "rating-desc",
       }),
     ),
@@ -91,7 +92,7 @@ export default async function HomePage() {
         usage: "sports",
         type: "sports-shoes,track-pants,tshirts,sweatshirts",
         inStock: true,
-        limit: 1,
+        limit: 8,
         sort: "rating-desc",
       }),
     ),
@@ -106,16 +107,31 @@ export default async function HomePage() {
         category: "accessories",
         type: "watches,backpacks,handbags,sunglasses",
         inStock: true,
-        limit: 1,
+        limit: 8,
         sort: "rating-desc",
       }),
     ),
   ]);
 
-  const heroIds = new Set(seasonalHeroResult.items.map((item) => item.id));
-  const trendingProducts = seasonalTrendingResult.items
-    .filter((item) => !heroIds.has(item.id))
-    .slice(0, 8);
+  const showcaseProducts = pickRandomSubset(seasonalHeroPool.items, 4);
+  const heroIds = new Set(showcaseProducts.map((item) => item.id));
+
+  const trendingCandidates = seasonalTrendingPool.items.filter(
+    (item) => !heroIds.has(item.id),
+  );
+  const trendingProducts = pickRandomSubset(trendingCandidates, 8);
+  const usedIds = new Set([
+    ...heroIds,
+    ...trendingProducts.map((item) => item.id),
+  ]);
+
+  const onSaleCandidates = onSalePool.items.filter(
+    (item) => !usedIds.has(item.id),
+  );
+  const onSaleProducts = pickRandomSubset(
+    onSaleCandidates.length >= 8 ? onSaleCandidates : onSalePool.items,
+    8,
+  );
 
   const departments: FeaturedDepartmentItem[] = [
     {
@@ -123,28 +139,28 @@ export default async function HomePage() {
       title: "APPAREL",
       href: "/search?category=apparel",
       count: apparelCountResult.total,
-      imageUrl: apparelPreview.items[0]?.imageUrl ?? null,
+      imageUrl: pickRandomSubset(apparelPreviewPool.items, 1)[0]?.imageUrl ?? null,
     },
     {
       indexLabel: "02",
       title: "FOOTWEAR",
       href: "/search?category=footwear",
       count: footwearCountResult.total,
-      imageUrl: footwearPreview.items[0]?.imageUrl ?? null,
+      imageUrl: pickRandomSubset(footwearPreviewPool.items, 1)[0]?.imageUrl ?? null,
     },
     {
       indexLabel: "03",
       title: "SPORTSWEAR",
       href: "/search?usage=sports",
       count: sportsCountResult.total,
-      imageUrl: sportsPreview.items[0]?.imageUrl ?? null,
+      imageUrl: pickRandomSubset(sportsPreviewPool.items, 1)[0]?.imageUrl ?? null,
     },
     {
       indexLabel: "04",
       title: "ACCESSORIES",
       href: "/search?category=accessories",
       count: accessoriesCountResult.total,
-      imageUrl: accessoriesPreview.items[0]?.imageUrl ?? null,
+      imageUrl: pickRandomSubset(accessoriesPreviewPool.items, 1)[0]?.imageUrl ?? null,
     },
   ];
 
@@ -156,12 +172,12 @@ export default async function HomePage() {
   return (
     <HomeView
       editorial={editorial}
-      totalProducts={totalProducts > 0 ? totalProducts : seasonalTrendingResult.total}
-      showcaseProducts={seasonalHeroResult.items}
+      totalProducts={totalProducts > 0 ? totalProducts : seasonalTrendingPool.total}
+      showcaseProducts={showcaseProducts}
       departments={departments}
       trendingProducts={trendingProducts}
-      onSaleProducts={onSaleResult.items}
-      brands={seasonalTrendingResult.facets.brands}
+      onSaleProducts={onSaleProducts}
+      brands={seasonalTrendingPool.facets.brands}
     />
   );
 }

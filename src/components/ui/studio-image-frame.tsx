@@ -25,10 +25,10 @@ export function StudioImageFrame({
   children,
 }: StudioImageFrameProps) {
   return (
-    <div className={cn("p-2.5 pb-0", className)}>
+    <div className={cn("p-2 pb-0", className)}>
       <div
         className={cn(
-          "relative w-full overflow-hidden rounded-xl bg-[#eeebe4] ring-1 ring-inset ring-black/6 transition-colors duration-300 group-hover:bg-[#f6f4ef] dark:bg-[#d6dae2] dark:ring-white/10 dark:group-hover:bg-[#e5e8ee]",
+          "relative w-full overflow-hidden rounded-lg bg-[#eeebe4] ring-1 ring-inset ring-black/6 transition-colors duration-300 group-hover:bg-[#f6f4ef] dark:bg-[#d6dae2] dark:ring-white/10 dark:group-hover:bg-[#e5e8ee]",
           aspectClassName,
         )}
       >
