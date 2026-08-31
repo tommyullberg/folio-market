@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { MouseEvent } from "react";
+import { FolioLogo } from "@/components/layout/folio-logo";
 import { HeaderSearchForm } from "@/components/layout/header-search-form";
 import {
   DEPARTMENT_NAV_ITEMS,
@@ -73,13 +74,12 @@ export function MobileNavDrawer({
     >
       <div className="flex h-full w-[min(20rem,85dvw)] flex-col border-r border-border bg-background shadow-xl">
         <div className="flex items-center justify-between px-5 py-4">
-          <Link
-            href="/"
+          <FolioLogo
+            surface="default"
+            size="compact"
+            showMarket
             onClick={() => onOpenChange(false)}
-            className="font-heading text-lg font-bold tracking-[0.18em] text-foreground uppercase"
-          >
-            FOLIO
-          </Link>
+          />
           <Button
             type="button"
             variant="ghost"

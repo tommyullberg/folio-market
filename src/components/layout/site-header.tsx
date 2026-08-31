@@ -4,6 +4,7 @@ import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
+import { FolioLogo } from "@/components/layout/folio-logo";
 import { HeaderSearchForm } from "@/components/layout/header-search-form";
 import { MobileNavDrawer } from "@/components/layout/mobile-nav-drawer";
 import {
@@ -45,12 +46,7 @@ export function SiteHeader({ wishlistCount = 0, cartCount = 0 }: SiteHeaderProps
               </Button>
             </ActionTooltip>
 
-            <Link
-              href="/"
-              className="font-heading text-lg font-bold tracking-[0.18em] text-chrome-foreground uppercase transition-opacity hover:opacity-80"
-            >
-              FOLIO
-            </Link>
+            <FolioLogo surface="chrome" size="default" />
 
             <nav aria-label="Primary navigation" className="hidden lg:block">
               <ul className="flex items-center gap-1">

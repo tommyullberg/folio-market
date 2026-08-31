@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { FolioLogo } from "@/components/layout/folio-logo";
 import { FOOTER_SECTIONS } from "@/components/layout/navigation-data";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { NavLink } from "@/components/ui/nav-link";
@@ -10,12 +10,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-5">
-            <Link
-              href="/"
-              className="inline-block font-heading text-lg font-bold tracking-[0.18em] text-chrome-foreground uppercase"
-            >
-              FOLIO
-            </Link>
+            <FolioLogo surface="chrome" size="compact" showMarket />
             <p className="max-w-sm text-sm leading-relaxed text-chrome-muted">
               Scandinavian editorial apparel, footwear, sports gear, and everyday
               essentials curated for unpredictable seasons.

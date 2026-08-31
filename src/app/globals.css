@@ -300,6 +300,51 @@
   animation: rainbow-border-spin 2.2s linear infinite;
 }
 
+/* Folio Market layered tri-star logo rainbow sweep */
+@keyframes folio-rainbow-sweep {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.folio-logo-sweep {
+  background-image: linear-gradient(
+    105deg,
+    var(--logo-base) 0%,
+    var(--logo-base) 32%,
+    #4285f4 42%,
+    #34a853 50%,
+    #fbbc05 58%,
+    #ea4335 66%,
+    var(--logo-base) 76%,
+    var(--logo-base) 100%
+  );
+  background-size: 320% 100%;
+  background-position: 0% 50%;
+}
+
+.folio-logo-tristar-mask {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 2C14.8 10.6 17.5 14.3 25.2 20.5C17.2 17.6 14.8 17.6 14 17.6C13.2 17.6 10.8 17.6 2.8 20.5C10.5 14.3 13.2 10.6 14 2Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 2C14.8 10.6 17.5 14.3 25.2 20.5C17.2 17.6 14.8 17.6 14 17.6C13.2 17.6 10.8 17.6 2.8 20.5C10.5 14.3 13.2 10.6 14 2Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.folio-logo-animate-load {
+  animation: folio-rainbow-sweep 2.3s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.folio-logo-animate-hover {
+  animation: folio-rainbow-sweep 1.7s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
