@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import type { ReactNode } from "react";
 import { ViewToggle } from "@/components/catalog/view-toggle";
 import type { ProductSort, ProductView } from "@/lib/schemas/catalog";
 
@@ -20,6 +21,7 @@ export interface CatalogToolbarProps {
   sort: ProductSort;
   view: ProductView;
   isFetching?: boolean;
+  leftAction?: ReactNode;
   onSortChange: (sort: ProductSort) => void;
   onViewChange: (view: ProductView) => void;
 }
@@ -31,6 +33,7 @@ export function CatalogToolbar({
   sort,
   view,
   isFetching = false,
+  leftAction,
   onSortChange,
   onViewChange,
 }: CatalogToolbarProps) {
@@ -40,26 +43,29 @@ export function CatalogToolbar({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3.5">
-      <p className="font-mono text-xs text-muted-foreground">
-        {total === 0 ? (
-          "Showing 0 items"
-        ) : (
-          <>
-            Showing{" "}
-            <span className="font-semibold text-foreground">
-              {start}&ndash;{end}
-            </span>{" "}
-            of{" "}
-            <span className="font-semibold text-foreground">
-              {total.toLocaleString("en-US")}
-            </span>{" "}
-            items
-          </>
-        )}
-        {isFetching ? (
-          <span className="ml-2 text-primary">Updating...</span>
-        ) : null}
-      </p>
+      <div className="flex items-center gap-3">
+        {leftAction}
+        <p className="font-mono text-xs text-muted-foreground">
+          {total === 0 ? (
+            "Showing 0 items"
+          ) : (
+            <>
+              Showing{" "}
+              <span className="font-semibold text-foreground">
+                {start}&ndash;{end}
+              </span>{" "}
+              of{" "}
+              <span className="font-semibold text-foreground">
+                {total.toLocaleString("en-US")}
+              </span>{" "}
+              items
+            </>
+          )}
+          {isFetching ? (
+            <span className="ml-2 text-primary">Updating...</span>
+          ) : null}
+        </p>
+      </div>
 
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">

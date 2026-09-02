@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans, Sora } from "next/font/google";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -58,24 +59,26 @@ export default function RootLayout({ children }: RootLayoutProps) {
         className="flex min-h-screen flex-col bg-background text-foreground antialiased"
         suppressHydrationWarning
       >
-        <QueryProvider>
-          <ThemeProvider>
-            <TooltipProvider>
-              <a
-                href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-              >
-                Skip to main content
-              </a>
-              <SiteHeader />
-              <div id="main-content" className="flex-1">
-                {children}
-              </div>
-              <SiteFooter />
-              <MobileBottomNav />
-            </TooltipProvider>
-          </ThemeProvider>
-        </QueryProvider>
+        <NuqsAdapter>
+          <QueryProvider>
+            <ThemeProvider>
+              <TooltipProvider>
+                <a
+                  href="#main-content"
+                  className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+                >
+                  Skip to main content
+                </a>
+                <SiteHeader />
+                <div id="main-content" className="flex-1">
+                  {children}
+                </div>
+                <SiteFooter />
+                <MobileBottomNav />
+              </TooltipProvider>
+            </ThemeProvider>
+          </QueryProvider>
+        </NuqsAdapter>
       </body>
     </html>
   );

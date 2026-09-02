@@ -208,6 +208,31 @@
   background: var(--muted-foreground);
 }
 
+.folio-thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  .folio-thin-scrollbar {
+    scrollbar-width: auto;
+  }
+
+  .folio-thin-scrollbar::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  .folio-thin-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+  }
+
+  .folio-thin-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+}
+
 /* Rotating rainbow accent border for featured interactive elements */
 @property --rainbow-angle {
   syntax: "<angle>";

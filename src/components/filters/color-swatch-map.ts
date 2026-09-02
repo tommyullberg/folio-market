@@ -1,0 +1,43 @@
+const COLOR_HEX_MAP: Record<string, string> = {
+  black: "#18191c",
+  white: "#f8f8f6",
+  "off-white": "#eeeae0",
+  cream: "#f3ead8",
+  beige: "#d8c8ad",
+  khaki: "#b8a883",
+  tan: "#c59867",
+  brown: "#6f4b32",
+  coffee: "#5a3d2b",
+  grey: "#8a8f99",
+  "grey-melange": "#9ca0a8",
+  charcoal: "#3a3e46",
+  silver: "#c6cbd2",
+  gold: "#d4af37",
+  "navy-blue": "#1f2e4d",
+  blue: "#2f6fb5",
+  teal: "#267d80",
+  turquoise: "#3cb8c2",
+  green: "#2f7a4d",
+  olive: "#667141",
+  "sea-green": "#4b9e7e",
+  "lime-green": "#84b946",
+  yellow: "#e5be3b",
+  mustard: "#c9952a",
+  orange: "#e07133",
+  peach: "#ebb095",
+  coral: "#e46e5a",
+  red: "#c53732",
+  maroon: "#6d232b",
+  burgundy: "#722031",
+  rust: "#a64528",
+  pink: "#dd7ea0",
+  magenta: "#b8327c",
+  purple: "#734a94",
+  lavender: "#b49dd1",
+  multi: "conic-gradient(#4285f4, #34a853, #fbbc05, #ea4335, #4285f4)",
+};
+
+export function getColorSwatchBackground(colorSlug: string): string {
+  const normalized = colorSlug.trim().toLowerCase();
+  return COLOR_HEX_MAP[normalized] ?? "#a0a4ad";
+}

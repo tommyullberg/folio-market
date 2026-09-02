@@ -26,7 +26,8 @@ export const navLinkVariants = cva(
       {
         variant: "pill",
         active: true,
-        className: "border-primary bg-primary text-primary-foreground",
+        className:
+          "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground dark:hover:bg-primary",
       },
     ],
     defaultVariants: {
