@@ -13,16 +13,50 @@ interface ChipEntry {
 
 export interface ActiveFilterChipsProps {
   state: CatalogFilterState;
+  includeTaxonomy?: boolean;
   onUpdate: (patch: FilterPatch) => void;
   onResetAll: () => void;
 }
 
 export function ActiveFilterChips({
   state,
+  includeTaxonomy = false,
   onUpdate,
   onResetAll,
 }: ActiveFilterChipsProps) {
   const chips: ChipEntry[] = [];
+
+  if (includeTaxonomy) {
+    if (state.q.trim().length > 0) {
+      chips.push({
+        id: "q",
+        label: `Query: "${state.q.trim()}"`,
+        onRemove: () => onUpdate({ q: null, page: 1 }),
+      });
+    }
+    if (state.gender) {
+      chips.push({
+        id: `gender:${state.gender}`,
+        label: `Department: ${state.gender}`,
+        onRemove: () =>
+          onUpdate({ gender: null, category: null, type: null, page: 1 }),
+      });
+    }
+    if (state.category) {
+      chips.push({
+        id: `category:${state.category}`,
+        label: `Category: ${state.category}`,
+        onRemove: () => onUpdate({ category: null, type: null, page: 1 }),
+      });
+    }
+    if (state.type) {
+      chips.push({
+        id: `type:${state.type}`,
+        label: `Type: ${state.type}`,
+        onRemove: () => onUpdate({ type: null, page: 1 }),
+      });
+    }
+  }
 
   for (const brand of state.brand) {
     chips.push({

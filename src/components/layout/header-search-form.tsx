@@ -27,6 +27,7 @@ export function HeaderSearchForm({
     const destination = trimmed
       ? `/search?q=${encodeURIComponent(trimmed)}`
       : "/search";
+    setQuery("");
     router.push(destination);
     onSubmitted?.();
   }

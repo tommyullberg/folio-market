@@ -16,6 +16,10 @@ import type { CatalogFacets } from "@/lib/schemas/catalog";
 import { cn } from "@/lib/utils";
 
 export type FilterPatch = Partial<{
+  q: string | null;
+  gender: string | null;
+  category: string | null;
+  type: string | null;
   brand: string[] | null;
   color: string[] | null;
   season: string[] | null;

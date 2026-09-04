@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Instrument_Sans, Sora } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Sora } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
@@ -25,10 +25,10 @@ const sora = Sora({
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-ibm-plex-mono",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${sora.variable} ${ibmPlexMono.variable}`}
+      className={`${instrumentSans.variable} ${sora.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

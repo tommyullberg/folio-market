@@ -3,6 +3,13 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { ViewToggle } from "@/components/catalog/view-toggle";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ProductSort, ProductView } from "@/lib/schemas/catalog";
 
 const SORT_OPTIONS: readonly { value: ProductSort; label: string }[] = [
@@ -75,19 +82,25 @@ export function CatalogToolbar({
           >
             Sort
           </label>
-          <select
-            id={sortId}
+          <Select
             value={sort}
-            onChange={(event) => onSortChange(event.target.value as ProductSort)}
-            aria-label="Sort products"
-            className="h-9 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus:border-primary focus:outline-none"
+            onValueChange={(value) => onSortChange(value as ProductSort)}
           >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id={sortId}
+              aria-label="Sort products"
+              className="min-w-40"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <ViewToggle view={view} onViewChange={onViewChange} />

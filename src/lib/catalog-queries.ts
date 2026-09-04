@@ -14,6 +14,11 @@ import type {
   ProductsResponse,
   TaxonomyResponse,
 } from "@/lib/schemas/catalog";
+import {
+  escapeLikePattern,
+  escapePostgresRegex,
+  parseSearchQuery,
+} from "@/lib/search-query-parser";
 
 function splitCsvSlugs(value: string | undefined): string[] {
   if (!value) {
@@ -70,18 +75,53 @@ export function mapProductRowToSummary(row: ProductRow): ProductSummary {
   };
 }
 
+function getSearchableTextSql(): SQL {
+  return sql`(${products.title} || ' ' || ${products.brand} || ' ' || ${products.articleType} || ' ' || ${products.baseColour} || ' ' || ${products.masterCategory} || ' ' || ${products.subCategory})`;
+}
+
+function buildSearchCondition(rawQuery: string): SQL | undefined {
+  const parsed = parseSearchQuery(rawQuery);
+  const searchable = getSearchableTextSql();
+  const clauses: SQL[] = [];
+
+  for (const token of parsed.include) {
+    if (token.kind === "phrase") {
+      const pattern = `%${escapeLikePattern(token.value)}%`;
+      clauses.push(sql`${searchable} ILIKE ${pattern}`);
+    } else if (token.kind === "wildcard") {
+      const startsWithStar = token.value.startsWith("*");
+      const endsWithStar = token.value.endsWith("*");
+      const regexBody = token.value
+        .split("*")
+        .map(escapePostgresRegex)
+        .join("[[:alnum:]_-]*");
+      const wildcardRegex = `${startsWithStar ? "" : "\\m"}${regexBody}${endsWithStar ? "" : "\\M"}`;
+      clauses.push(sql`${searchable} ~* ${wildcardRegex}`);
+    } else {
+      const wordPrefixRegex = `\\m${escapePostgresRegex(token.value)}`;
+      const condition = or(
+        sql`${searchable} ~* ${wordPrefixRegex}`,
+        sql`to_tsvector('english', ${products.title} || ' ' || ${products.brand} || ' ' || ${products.articleType} || ' ' || ${products.baseColour}) @@ plainto_tsquery('english', ${token.value})`,
+      );
+      if (condition) {
+        clauses.push(condition);
+      }
+    }
+  }
+
+  for (const excluded of parsed.exclude) {
+    const pattern = `%${escapeLikePattern(excluded)}%`;
+    clauses.push(sql`NOT (${searchable} ILIKE ${pattern})`);
+  }
+
+  return clauses.length > 0 ? and(...clauses) : undefined;
+}
+
 function buildWhereConditions(params: ProductQueryParams): SQL | undefined {
   const conditions: SQL[] = [];
 
   if (params.q) {
-    const pattern = `%${params.q}%`;
-    const searchCondition = or(
-      sql`to_tsvector('english', ${products.title} || ' ' || ${products.brand} || ' ' || ${products.articleType} || ' ' || ${products.baseColour}) @@ websearch_to_tsquery('english', ${params.q})`,
-      sql`${products.title} ILIKE ${pattern}`,
-      sql`${products.brand} ILIKE ${pattern}`,
-      sql`${products.articleType} ILIKE ${pattern}`,
-      sql`${products.baseColour} ILIKE ${pattern}`,
-    );
+    const searchCondition = buildSearchCondition(params.q);
     if (searchCondition) {
       conditions.push(searchCondition);
     }
@@ -162,7 +202,45 @@ function buildWhereConditions(params: ProductQueryParams): SQL | undefined {
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
-function buildOrderBy(sort: ProductSort): SQL[] {
+function buildRelevanceOrder(rawQuery: string): SQL | null {
+  const parsed = parseSearchQuery(rawQuery);
+  const primaryTerms = parsed.include
+    .map((token) => token.value.replace(/\*/g, "").trim())
+    .filter((value) => value.length > 0);
+
+  if (primaryTerms.length === 0) {
+    return null;
+  }
+
+  const fullPhrase = primaryTerms.join(" ").toLowerCase();
+  const scoreParts: SQL[] = [
+    sql`(CASE WHEN lower(${products.articleType}) = ${fullPhrase} THEN 120 ELSE 0 END)`,
+    sql`(CASE WHEN lower(${products.brand}) = ${fullPhrase} THEN 100 ELSE 0 END)`,
+    sql`(CASE WHEN lower(${products.masterCategory}) = ${fullPhrase} OR lower(${products.subCategory}) = ${fullPhrase} THEN 80 ELSE 0 END)`,
+  ];
+
+  for (const term of primaryTerms) {
+    const exactWordRegex = `\\m${escapePostgresRegex(term)}\\M`;
+    const prefixRegex = `\\m${escapePostgresRegex(term)}`;
+
+    scoreParts.push(
+      sql`(CASE WHEN ${products.articleType} ~* ${exactWordRegex} THEN 70 ELSE 0 END)`,
+    );
+    scoreParts.push(
+      sql`(CASE WHEN ${products.title} ~* ${exactWordRegex} THEN 50 ELSE 0 END)`,
+    );
+    scoreParts.push(
+      sql`(CASE WHEN ${products.brand} ~* ${exactWordRegex} THEN 45 ELSE 0 END)`,
+    );
+    scoreParts.push(
+      sql`(CASE WHEN ${products.title} ~* ${prefixRegex} THEN 10 ELSE 0 END)`,
+    );
+  }
+
+  return desc(sql`(${sql.join(scoreParts, sql` + `)})`);
+}
+
+function buildOrderBy(sort: ProductSort, rawQuery?: string): SQL[] {
   switch (sort) {
     case "newest":
       return [desc(products.isNewArrival), desc(products.year), desc(products.id)];
@@ -175,8 +253,13 @@ function buildOrderBy(sort: ProductSort): SQL[] {
     case "discount-desc":
       return [desc(products.discountPercent), desc(products.rating), asc(products.id)];
     case "featured":
-    default:
+    default: {
+      const relevanceOrder = rawQuery ? buildRelevanceOrder(rawQuery) : null;
+      if (relevanceOrder) {
+        return [relevanceOrder, desc(products.rating), asc(products.id)];
+      }
       return [desc(products.isFeatured), desc(products.rating), asc(products.id)];
+    }
   }
 }
 
@@ -319,7 +402,7 @@ export async function queryProducts(
       .select()
       .from(products)
       .where(whereClause)
-      .orderBy(...buildOrderBy(params.sort))
+      .orderBy(...buildOrderBy(params.sort, params.q))
       .limit(params.limit)
       .offset(offset),
     db

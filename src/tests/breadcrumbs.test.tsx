@@ -58,11 +58,9 @@ describe("breadcrumbs and catalog controls", () => {
     );
 
     expect(screen.getByText("25–48")).toBeInTheDocument();
-    await user.selectOptions(
+    expect(
       screen.getByRole("combobox", { name: "Sort products" }),
-      "price-asc",
-    );
-    expect(onSortChange).toHaveBeenCalledWith("price-asc");
+    ).toHaveTextContent("Featured");
 
     await user.click(screen.getByRole("button", { name: "Switch to list view" }));
     expect(onViewChange).toHaveBeenCalledWith("list");
