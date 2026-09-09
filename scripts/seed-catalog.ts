@@ -256,6 +256,8 @@ function toProductRows(
 
 function buildSeedReviews(productList: NewProductRow[]): NewProductReviewRow[] {
   const reviews: NewProductReviewRow[] = [];
+  const nowMs = Date.now();
+  const dayMs = 86_400_000;
 
   for (const product of productList) {
     const count = 2 + (deterministicHash(`revcount:${product.id}`) % 2);
@@ -266,6 +268,8 @@ function buildSeedReviews(productList: NewProductRow[]): NewProductReviewRow[] {
         deterministicHash(`tpl:${product.id}:${index}`) % REVIEW_TEMPLATES.length;
       const authorName = REVIEW_AUTHORS[authorIndex] ?? "Elena Lindqvist";
       const template = REVIEW_TEMPLATES[templateIndex] ?? REVIEW_TEMPLATES[0];
+      const daysAgo = 12 + (deterministicHash(`revdate:${product.id}:${index}`) % 64);
+      const hoursOffset = deterministicHash(`revhour:${product.id}:${index}`) % 24;
 
       reviews.push({
         productId: product.id,
@@ -274,6 +278,7 @@ function buildSeedReviews(productList: NewProductRow[]): NewProductReviewRow[] {
         title: template.title,
         comment: template.comment,
         verifiedPurchase: true,
+        createdAt: new Date(nowMs - daysAgo * dayMs - hoursOffset * 3_600_000),
       });
     }
   }

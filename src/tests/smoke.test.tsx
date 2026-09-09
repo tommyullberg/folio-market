@@ -39,7 +39,7 @@ const sampleProduct: ProductSummary = {
 
 describe("HomeView", () => {
   it("renders editorial hero, departments, and product strips", () => {
-    const winterEditorial = getCurrentSeasonalEditorial(new Date("2026-12-09T12:00:00Z"));
+    const winterEditorial = getCurrentSeasonalEditorial(new Date("2026-01-15T12:00:00Z"));
 
     render(
       <HomeView

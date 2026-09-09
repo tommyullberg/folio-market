@@ -4,6 +4,8 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { NavLink } from "@/components/ui/nav-link";
 import { Separator } from "@/components/ui/separator";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-chrome-border bg-chrome pb-20 text-chrome-foreground md:pb-0">
@@ -44,7 +46,7 @@ export function SiteFooter() {
 
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-xs text-chrome-muted">
-            &copy; 2026 Folio Market. Crafted with Next.js, TypeScript, and PostgreSQL.
+            &copy; {CURRENT_YEAR} Folio Market. Crafted with Next.js, TypeScript, and PostgreSQL.
           </p>
           <ThemeToggle variant="segmented" surface="chrome" />
         </div>
