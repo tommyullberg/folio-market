@@ -30,17 +30,31 @@ const ALLOWED_MASTER_CATEGORIES = new Set([
   "Personal Care",
 ]);
 
-const REVIEW_AUTHORS: readonly string[] = [
+const FEMALE_REVIEW_AUTHORS: readonly string[] = [
   "Elena Lindqvist",
-  "Henrik Holm",
   "Maja Bergstrom",
-  "Lukas Ek",
   "Astrid Nyman",
-  "Oskar Soderberg",
   "Freja Lind",
-  "Viktor Sandberg",
   "Nora Engstrom",
+  "Clara Holmberg",
+  "Linnea Forsberg",
+  "Sofia Ekstrom",
+];
+
+const MALE_REVIEW_AUTHORS: readonly string[] = [
+  "Henrik Holm",
+  "Lukas Ek",
+  "Oskar Soderberg",
+  "Viktor Sandberg",
   "Emil Norberg",
+  "Johan Lindholm",
+  "Filip Berg",
+  "Marcus Wallin",
+];
+
+const UNISEX_REVIEW_AUTHORS: readonly string[] = [
+  ...FEMALE_REVIEW_AUTHORS,
+  ...MALE_REVIEW_AUTHORS,
 ];
 
 const REVIEW_TEMPLATES: readonly { title: string; comment: string; rating: number }[] = [
@@ -260,13 +274,19 @@ function buildSeedReviews(productList: NewProductRow[]): NewProductReviewRow[] {
   const dayMs = 86_400_000;
 
   for (const product of productList) {
+    const authorPool =
+      product.gender === "Women"
+        ? FEMALE_REVIEW_AUTHORS
+        : product.gender === "Men"
+          ? MALE_REVIEW_AUTHORS
+          : UNISEX_REVIEW_AUTHORS;
     const count = 2 + (deterministicHash(`revcount:${product.id}`) % 2);
     for (let index = 0; index < count; index += 1) {
       const authorIndex =
-        deterministicHash(`author:${product.id}:${index}`) % REVIEW_AUTHORS.length;
+        deterministicHash(`author:${product.id}:${index}`) % authorPool.length;
       const templateIndex =
         deterministicHash(`tpl:${product.id}:${index}`) % REVIEW_TEMPLATES.length;
-      const authorName = REVIEW_AUTHORS[authorIndex] ?? "Elena Lindqvist";
+      const authorName = authorPool[authorIndex] ?? authorPool[0] ?? "Elena Lindqvist";
       const template = REVIEW_TEMPLATES[templateIndex] ?? REVIEW_TEMPLATES[0];
       const daysAgo = 12 + (deterministicHash(`revdate:${product.id}:${index}`) % 64);
       const hoursOffset = deterministicHash(`revhour:${product.id}:${index}`) % 24;
