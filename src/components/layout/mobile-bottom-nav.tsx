@@ -1,9 +1,14 @@
 "use client";
 
-import { Heart, Home, Search, ShoppingBag, Store } from "lucide-react";
+import { Heart, Home, Search, ShoppingCart, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
+import {
+  selectCartItemCount,
+  selectWishlistCount,
+  useAppSelector,
+} from "@/store/hooks";
 import { cn } from "@/lib/utils";
 
 interface MobileTabItem {
@@ -39,9 +44,9 @@ const MOBILE_TABS: readonly MobileTabItem[] = [
     match: (pathname) => pathname === "/wishlist",
   },
   {
-    label: "Bag",
+    label: "Cart",
     href: "/cart",
-    icon: ShoppingBag,
+    icon: ShoppingCart,
     match: (pathname) => pathname === "/cart" || pathname === "/checkout",
   },
 ];
@@ -52,10 +57,14 @@ export interface MobileBottomNavProps {
 }
 
 export function MobileBottomNav({
-  wishlistCount = 0,
-  cartCount = 0,
+  wishlistCount: wishlistCountProp,
+  cartCount: cartCountProp,
 }: MobileBottomNavProps) {
   const pathname = usePathname();
+  const storeWishlistCount = useAppSelector(selectWishlistCount);
+  const storeCartCount = useAppSelector(selectCartItemCount);
+  const wishlistCount = wishlistCountProp ?? storeWishlistCount;
+  const cartCount = cartCountProp ?? storeCartCount;
 
   return (
     <nav

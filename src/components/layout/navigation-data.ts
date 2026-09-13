@@ -42,7 +42,7 @@ export const FOOTER_SECTIONS: readonly FooterSection[] = [
     links: [
       { label: "Search Catalog", href: "/search" },
       { label: "Saved Items", href: "/wishlist" },
-      { label: "Shopping Bag", href: "/cart" },
+      { label: "Shopping Cart", href: "/cart" },
       { label: "Checkout", href: "/checkout" },
     ],
   },

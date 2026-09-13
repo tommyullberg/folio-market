@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { WishlistPageView } from "@/components/wishlist/wishlist-page-view";
+import { ConnectedWishlistPage } from "@/components/wishlist/connected-wishlist-page";
 
 export const metadata: Metadata = {
   title: "Saved Items",
-  description: "Revisit your saved favorites and move pieces to your shopping bag at Folio Market.",
+  description: "Revisit your saved favorites and move pieces to your shopping cart at Folio Market.",
 };
 
 export default function WishlistPage() {
-  return <WishlistPageView />;
+  return <ConnectedWishlistPage />;
 }

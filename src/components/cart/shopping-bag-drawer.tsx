@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { MouseEvent } from "react";
@@ -69,7 +69,7 @@ export function ShoppingBagDrawer({
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Shopping bag"
+      aria-label="Shopping cart"
       onClose={() => onOpenChange(false)}
       onClick={handleBackdropClick}
       className="fixed inset-0 m-0 h-svh max-h-none w-full max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/50 backdrop:backdrop-blur-xs open:flex open:justify-end"
@@ -77,14 +77,14 @@ export function ShoppingBagDrawer({
       <div className="flex h-full w-[min(26rem,92dvw)] flex-col border-l border-border bg-background shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4">
           <h2 className="font-heading text-base font-semibold text-foreground">
-            Shopping Bag ({totals.itemCount})
+            Shopping Cart ({totals.itemCount})
           </h2>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={() => onOpenChange(false)}
-            aria-label="Close shopping bag"
+            aria-label="Close shopping cart"
             className="rounded-full"
           >
             <X className="size-5" aria-hidden="true" />
@@ -96,10 +96,10 @@ export function ShoppingBagDrawer({
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <div className="flex size-14 items-center justify-center rounded-full bg-surface text-muted-foreground">
-              <ShoppingBag className="size-6" aria-hidden="true" />
+              <ShoppingCart className="size-6" aria-hidden="true" />
             </div>
             <h3 className="mt-4 font-heading text-base font-semibold text-foreground">
-              Your bag is empty
+              Your cart is empty
             </h3>
             <p className="mt-1.5 max-w-xs text-sm text-muted-foreground">
               Add curated apparel, footwear, or accessories to start building your order.

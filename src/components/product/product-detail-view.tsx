@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Heart, ShoppingBag, Star, Truck } from "lucide-react";
+import { Check, Heart, ShoppingCart, Star, Truck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ProductGrid } from "@/components/catalog/product-grid";
@@ -11,10 +11,12 @@ import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductReviews } from "@/components/product/product-reviews";
 import { Button } from "@/components/ui/button";
 import { ActionTooltip } from "@/components/ui/tooltip";
+import { useShopActions } from "@/hooks/use-shop-actions";
 import { buildCatalogBreadcrumbs } from "@/lib/breadcrumbs";
 import { formatPriceCents } from "@/lib/format";
 import type { ProductDetail } from "@/lib/schemas/catalog";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/store/hooks";
 
 export interface ProductDetailViewProps {
   product: ProductDetail;
@@ -24,9 +26,14 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
   const [selectedSize, setSelectedSize] = useState<string>(
     product.sizes[0] ?? "OS",
   );
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
+  const wishlistItems = useAppSelector((state) => state.wishlist.items);
+  const { addProductToCart, toggleProductWishlist } = useShopActions();
+
+  const isWishlisted = wishlistItems.some(
+    (item) => item.productId === product.id,
+  );
   const isOutOfStock = product.stockCount <= 0;
   const isLowStock = product.stockCount > 0 && product.stockCount <= 5;
 
@@ -44,6 +51,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
     if (isOutOfStock) {
       return;
     }
+    addProductToCart(product, selectedSize, 1);
     setJustAdded(true);
     window.setTimeout(() => {
       setJustAdded(false);
@@ -211,13 +219,13 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
                 {justAdded ? (
                   <>
                     <Check className="size-4" aria-hidden="true" />
-                    <span>Added to Bag ({selectedSize})</span>
+                    <span>Added to Cart ({selectedSize})</span>
                   </>
                 ) : isOutOfStock ? (
                   <span>Currently Out of Stock</span>
                 ) : (
                   <>
-                    <ShoppingBag className="size-4" aria-hidden="true" />
+                    <ShoppingCart className="size-4" aria-hidden="true" />
                     <span>
                       Add to Cart &mdash; {formatPriceCents(product.priceCents)}
                     </span>
@@ -232,7 +240,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
                   type="button"
                   variant="outline"
                   size="icon"
-                  onClick={() => setIsWishlisted((prev) => !prev)}
+                  onClick={() => toggleProductWishlist(product)}
                   aria-pressed={isWishlisted}
                   aria-label={
                     isWishlisted ? "Remove from wishlist" : "Save to wishlist"

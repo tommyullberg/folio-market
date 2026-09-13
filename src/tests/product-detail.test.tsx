@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ProductDetailView } from "@/components/product/product-detail-view";
+import { ReduxProvider } from "@/components/providers/redux-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ProductDetail } from "@/lib/schemas/catalog";
 
@@ -96,9 +97,11 @@ describe("ProductDetailView", () => {
     const user = userEvent.setup();
 
     render(
-      <TooltipProvider>
-        <ProductDetailView product={sampleProductDetail} />
-      </TooltipProvider>,
+      <ReduxProvider>
+        <TooltipProvider>
+          <ProductDetailView product={sampleProductDetail} />
+        </TooltipProvider>
+      </ReduxProvider>,
     );
 
     expect(
@@ -118,7 +121,7 @@ describe("ProductDetailView", () => {
     await user.click(
       screen.getByRole("button", { name: /add to cart — \$285\.00/i }),
     );
-    expect(screen.getByText("Added to Bag (L)")).toBeInTheDocument();
+    expect(screen.getByText("Added to Cart (L)")).toBeInTheDocument();
 
     const materialsButton = screen.getByRole("button", {
       name: "Materials & Care",
@@ -141,11 +144,13 @@ describe("ProductDetailView", () => {
 
   it("disables Add to Cart when product is out of stock", () => {
     render(
-      <TooltipProvider>
-        <ProductDetailView
-          product={{ ...sampleProductDetail, stockCount: 0 }}
-        />
-      </TooltipProvider>,
+      <ReduxProvider>
+        <TooltipProvider>
+          <ProductDetailView
+            product={{ ...sampleProductDetail, stockCount: 0 }}
+          />
+        </TooltipProvider>
+      </ReduxProvider>,
     );
 
     expect(

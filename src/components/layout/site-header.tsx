@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
+import { Heart, Menu, Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
@@ -15,16 +15,32 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { NavLink } from "@/components/ui/nav-link";
 import { ActionTooltip } from "@/components/ui/tooltip";
+import {
+  selectCartItemCount,
+  selectWishlistCount,
+  useAppDispatch,
+  useAppSelector,
+} from "@/store/hooks";
+import { openCartDrawer } from "@/store/slices/ui-slice";
 
 export interface SiteHeaderProps {
   wishlistCount?: number;
   cartCount?: number;
 }
 
-export function SiteHeader({ wishlistCount = 0, cartCount = 0 }: SiteHeaderProps) {
+export function SiteHeader({
+  wishlistCount: wishlistCountProp,
+  cartCount: cartCountProp,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const drawerId = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const dispatch = useAppDispatch();
+  const storeWishlistCount = useAppSelector(selectWishlistCount);
+  const storeCartCount = useAppSelector(selectCartItemCount);
+
+  const wishlistCount = wishlistCountProp ?? storeWishlistCount;
+  const cartCount = cartCountProp ?? storeCartCount;
 
   return (
     <>
@@ -114,29 +130,26 @@ export function SiteHeader({ wishlistCount = 0, cartCount = 0 }: SiteHeaderProps
               </Button>
             </ActionTooltip>
 
-            <ActionTooltip label="Shopping bag">
+            <ActionTooltip label="Shopping cart">
               <Button
-                asChild
+                type="button"
                 variant="ghost"
                 size="icon"
+                onClick={() => dispatch(openCartDrawer())}
+                data-cart-target="true"
+                aria-label={
+                  cartCount > 0
+                    ? `Shopping cart, ${cartCount} items`
+                    : "Shopping cart"
+                }
                 className="relative rounded-full text-chrome-foreground hover:bg-white/10"
               >
-                <Link
-                  href="/cart"
-                  aria-label={
-                    cartCount > 0
-                      ? `Shopping bag, ${cartCount} items`
-                      : "Shopping bag"
-                  }
-                  aria-current={pathname === "/cart" ? "page" : undefined}
-                >
-                  <ShoppingBag className="size-4" aria-hidden="true" />
-                  {cartCount > 0 ? (
-                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold text-primary-foreground ring-2 ring-chrome">
-                      {cartCount > 99 ? "99+" : cartCount}
-                    </span>
-                  ) : null}
-                </Link>
+                <ShoppingCart className="size-4" aria-hidden="true" />
+                {cartCount > 0 ? (
+                  <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold text-primary-foreground ring-2 ring-chrome">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                ) : null}
               </Button>
             </ActionTooltip>
           </div>

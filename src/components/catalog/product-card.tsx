@@ -1,9 +1,10 @@
 "use client";
 
-import { Heart, Star } from "lucide-react";
+import { Heart, ShoppingCart, Star } from "lucide-react";
 import Link from "next/link";
-import type { MouseEvent } from "react";
+import { type MouseEvent, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { StudioImageFrame } from "@/components/ui/studio-image-frame";
 import { ActionTooltip } from "@/components/ui/tooltip";
 import { formatPriceCents } from "@/lib/format";
@@ -15,6 +16,10 @@ export interface ProductCardProps {
   view?: ProductView;
   isWishlisted?: boolean;
   onToggleWishlist?: (productId: number) => void;
+  onAddToCart?: (
+    product: ProductSummary,
+    sourceElement?: HTMLElement | null,
+  ) => void;
   priority?: boolean;
 }
 
@@ -23,14 +28,25 @@ export function ProductCard({
   view = "grid",
   isWishlisted = false,
   onToggleWishlist,
+  onAddToCart,
   priority = false,
 }: ProductCardProps) {
+  const imageContainerRef = useRef<HTMLDivElement>(null);
   const isOutOfStock = product.stockCount <= 0;
 
   function handleWishlistClick(event: MouseEvent<HTMLButtonElement>): void {
     event.preventDefault();
     event.stopPropagation();
     onToggleWishlist?.(product.id);
+  }
+
+  function handleAddToCartClick(event: MouseEvent<HTMLButtonElement>): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (isOutOfStock) {
+      return;
+    }
+    onAddToCart?.(product, imageContainerRef.current);
   }
 
   const badgesOverlay = (
@@ -90,16 +106,18 @@ export function ProductCard({
           href={`/product/${product.id}`}
           className="sm:w-52 sm:shrink-0 md:w-60"
         >
-          <StudioImageFrame
-            src={product.imageUrl}
-            alt={product.title}
-            priority={priority}
-            sizes="(max-width: 640px) 100vw, 240px"
-            aspectClassName="aspect-[4/5] sm:h-full sm:min-h-56"
-            className="h-full sm:pb-2"
-          >
-            {badgesOverlay}
-          </StudioImageFrame>
+          <div ref={imageContainerRef} className="h-full">
+            <StudioImageFrame
+              src={product.imageUrl}
+              alt={product.title}
+              priority={priority}
+              sizes="(max-width: 640px) 100vw, 240px"
+              aspectClassName="aspect-[4/5] sm:h-full sm:min-h-56"
+              className="h-full sm:pb-2"
+            >
+              {badgesOverlay}
+            </StudioImageFrame>
+          </div>
         </Link>
 
         <div className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
@@ -154,7 +172,7 @@ export function ProductCard({
               ) : null}
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
                 <Star
                   className="size-3.5 fill-amber-500 text-amber-500"
@@ -167,10 +185,28 @@ export function ProductCard({
               </span>
               <Link
                 href={`/product/${product.id}`}
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
               >
                 View details
               </Link>
+              {onAddToCart ? (
+                <Button
+                  type="button"
+                  variant="softPrimary"
+                  size="sm"
+                  disabled={isOutOfStock}
+                  onClick={handleAddToCartClick}
+                  aria-label={
+                    isOutOfStock
+                      ? `${product.title} is sold out`
+                      : `Add ${product.title} to cart`
+                  }
+                  className="rounded-full"
+                >
+                  <ShoppingCart className="size-3.5" aria-hidden="true" />
+                  <span>{isOutOfStock ? "Sold Out" : "Add to Cart"}</span>
+                </Button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -181,14 +217,16 @@ export function ProductCard({
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary/45 hover:shadow-xl hover:shadow-black/10 dark:hover:shadow-black/40">
       <Link href={`/product/${product.id}`} className="flex flex-1 flex-col">
-        <StudioImageFrame
-          src={product.imageUrl}
-          alt={product.title}
-          priority={priority}
-          sizes="(max-width: 1024px) 50vw, 25vw"
-        >
-          {badgesOverlay}
-        </StudioImageFrame>
+        <div ref={imageContainerRef}>
+          <StudioImageFrame
+            src={product.imageUrl}
+            alt={product.title}
+            priority={priority}
+            sizes="(max-width: 1024px) 50vw, 25vw"
+          >
+            {badgesOverlay}
+          </StudioImageFrame>
+        </div>
 
         <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
           <div>
@@ -222,6 +260,27 @@ export function ProductCard({
           </div>
         </div>
       </Link>
+
+      {onAddToCart ? (
+        <div className="px-3.5 pb-3.5">
+          <Button
+            type="button"
+            variant="softPrimary"
+            size="sm"
+            disabled={isOutOfStock}
+            onClick={handleAddToCartClick}
+            aria-label={
+              isOutOfStock
+                ? `${product.title} is sold out`
+                : `Add ${product.title} to cart`
+            }
+            className="w-full rounded-full"
+          >
+            <ShoppingCart className="size-3.5" aria-hidden="true" />
+            <span>{isOutOfStock ? "Sold Out" : "Add to Cart"}</span>
+          </Button>
+        </div>
+      ) : null}
     </article>
   );
 }

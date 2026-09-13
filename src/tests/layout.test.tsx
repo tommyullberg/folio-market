@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ReduxProvider } from "@/components/providers/redux-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -25,28 +26,32 @@ describe("Site layout navigation", () => {
     mockPathname = "/shop/men/footwear";
 
     render(
-      <ThemeProvider>
-        <TooltipProvider>
-          <SiteHeader wishlistCount={3} cartCount={2} />
-        </TooltipProvider>
-      </ThemeProvider>,
+      <ReduxProvider>
+        <ThemeProvider>
+          <TooltipProvider>
+            <SiteHeader wishlistCount={3} cartCount={2} />
+          </TooltipProvider>
+        </ThemeProvider>
+      </ReduxProvider>,
     );
 
     expect(screen.getAllByRole("link", { name: "FOLIO" })[0]).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Men" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: /saved items, 3 in wishlist/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /shopping bag, 2 items/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /shopping cart, 2 items/i })).toBeInTheDocument();
   });
 
   it("submits search queries to the /search route", async () => {
     const user = userEvent.setup();
 
     render(
-      <ThemeProvider>
-        <TooltipProvider>
-          <SiteHeader />
-        </TooltipProvider>
-      </ThemeProvider>,
+      <ReduxProvider>
+        <ThemeProvider>
+          <TooltipProvider>
+            <SiteHeader />
+          </TooltipProvider>
+        </ThemeProvider>
+      </ReduxProvider>,
     );
 
     const searchInput = screen.getByRole("searchbox", { name: "Search products" });
@@ -59,11 +64,13 @@ describe("Site layout navigation", () => {
     const user = userEvent.setup();
 
     render(
-      <ThemeProvider>
-        <TooltipProvider>
-          <SiteHeader />
-        </TooltipProvider>
-      </ThemeProvider>,
+      <ReduxProvider>
+        <ThemeProvider>
+          <TooltipProvider>
+            <SiteHeader />
+          </TooltipProvider>
+        </ThemeProvider>
+      </ReduxProvider>,
     );
 
     const openButton = screen.getByRole("button", { name: "Open navigation menu" });
@@ -80,10 +87,14 @@ describe("Site layout navigation", () => {
   it("highlights the active tab in the mobile bottom navigation", () => {
     mockPathname = "/shop/women";
 
-    render(<MobileBottomNav cartCount={4} />);
+    render(
+      <ReduxProvider>
+        <MobileBottomNav cartCount={4} />
+      </ReduxProvider>,
+    );
 
     expect(screen.getByRole("link", { name: "Shop" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: /bag/i })).toHaveTextContent("4");
+    expect(screen.getByRole("link", { name: /cart/i })).toHaveTextContent("4");
   });
 
   it("renders footer sections and theme controls", () => {

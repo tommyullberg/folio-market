@@ -9,6 +9,7 @@ import {
 import { ProductCard } from "@/components/catalog/product-card";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { ViewToggle } from "@/components/catalog/view-toggle";
+import { ReduxProvider } from "@/components/providers/redux-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { pickRandomSubset } from "@/lib/format";
 import type { ProductSummary } from "@/lib/schemas/catalog";
@@ -47,9 +48,10 @@ const baseProduct: ProductSummary = {
 };
 
 describe("catalog components", () => {
-  it("renders ProductCard in grid view and handles wishlist toggling", async () => {
+  it("renders ProductCard in grid view and handles wishlist toggling and quick add", async () => {
     const user = userEvent.setup();
     const onToggleWishlist = vi.fn();
+    const onAddToCart = vi.fn();
 
     render(
       <TooltipProvider>
@@ -57,6 +59,7 @@ describe("catalog components", () => {
           product={baseProduct}
           isWishlisted={false}
           onToggleWishlist={onToggleWishlist}
+          onAddToCart={onAddToCart}
         />
       </TooltipProvider>,
     );
@@ -70,19 +73,29 @@ describe("catalog components", () => {
     });
     await user.click(wishlistButton);
     expect(onToggleWishlist).toHaveBeenCalledWith(24510);
+
+    const addButton = screen.getByRole("button", {
+      name: /add salomon xt-6 advanced trail shoe to cart/i,
+    });
+    await user.click(addButton);
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+    expect(onAddToCart.mock.calls[0]?.[0]).toEqual(baseProduct);
   });
 
   it("renders ProductCard in list view with metadata and sold-out state", () => {
     render(
-      <TooltipProvider>
-        <ProductGrid
-          view="list"
-          products={[{ ...baseProduct, stockCount: 0, discountPercent: 0 }]}
-        />
-      </TooltipProvider>,
+      <ReduxProvider>
+        <TooltipProvider>
+          <ProductGrid
+            view="list"
+            products={[{ ...baseProduct, stockCount: 0, discountPercent: 0 }]}
+          />
+        </TooltipProvider>
+      </ReduxProvider>,
     );
 
     expect(screen.getByText("Sold out")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /is sold out/i })).toBeDisabled();
     expect(screen.getByText("Color: Black")).toBeInTheDocument();
     expect(screen.getByText("Season: Winter")).toBeInTheDocument();
     expect(screen.getByText("42")).toBeInTheDocument();

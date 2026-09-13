@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HomeView } from "@/components/home/home-view";
+import { ReduxProvider } from "@/components/providers/redux-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ProductSummary } from "@/lib/schemas/catalog";
 import { getCurrentSeasonalEditorial } from "@/lib/season";
 
@@ -42,23 +44,27 @@ describe("HomeView", () => {
     const winterEditorial = getCurrentSeasonalEditorial(new Date("2026-01-15T12:00:00Z"));
 
     render(
-      <HomeView
-        editorial={winterEditorial}
-        totalProducts={2840}
-        showcaseProducts={[sampleProduct]}
-        departments={[
-          {
-            indexLabel: "01",
-            title: "APPAREL",
-            href: "/search?category=apparel",
-            count: 1120,
-            imageUrl: sampleProduct.imageUrl,
-          },
-        ]}
-        trendingProducts={[sampleProduct]}
-        onSaleProducts={[sampleProduct]}
-        brands={[{ value: "nike", label: "Nike", count: 84 }]}
-      />,
+      <ReduxProvider>
+        <TooltipProvider>
+          <HomeView
+            editorial={winterEditorial}
+            totalProducts={2840}
+            showcaseProducts={[sampleProduct]}
+            departments={[
+              {
+                indexLabel: "01",
+                title: "APPAREL",
+                href: "/search?category=apparel",
+                count: 1120,
+                imageUrl: sampleProduct.imageUrl,
+              },
+            ]}
+            trendingProducts={[sampleProduct]}
+            onSaleProducts={[sampleProduct]}
+            brands={[{ value: "nike", label: "Nike", count: 84 }]}
+          />
+        </TooltipProvider>
+      </ReduxProvider>,
     );
 
     expect(

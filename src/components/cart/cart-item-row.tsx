@@ -60,7 +60,7 @@ export function CartItemRow({
             <button
               type="button"
               onClick={() => onRemove(item.productId, item.size)}
-              aria-label={`Remove ${item.title} (${item.size}) from bag`}
+              aria-label={`Remove ${item.title} (${item.size}) from cart`}
               className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-destructive"
             >
               <Trash2 className="size-3.5" aria-hidden="true" />

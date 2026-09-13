@@ -75,7 +75,7 @@ describe("cart pricing and layouts", () => {
       </TooltipProvider>,
     );
 
-    expect(screen.getByText("Shopping Bag (1)")).toBeInTheDocument();
+    expect(screen.getByText("Shopping Cart (1)")).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", {
         name: /increase quantity for nordic 3l technical shell jacket/i,
@@ -105,9 +105,9 @@ describe("cart pricing and layouts", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /your shopping bag is currently empty/i }),
+      screen.getByRole("heading", { name: /your shopping cart is currently empty/i }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Move to Bag" }));
+    await user.click(screen.getByRole("button", { name: "Move to Cart" }));
     expect(onMoveToBag).toHaveBeenCalledWith(sampleWishlistItem);
   });
 });

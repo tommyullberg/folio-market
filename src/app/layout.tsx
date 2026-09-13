@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Sans, Sora } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
+import { ConnectedShoppingBagDrawer } from "@/components/cart/connected-shopping-bag-drawer";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { AppToaster } from "@/components/providers/app-toaster";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
@@ -77,6 +79,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
                   </div>
                   <SiteFooter />
                   <MobileBottomNav />
+                  <ConnectedShoppingBagDrawer />
+                  <AppToaster />
                 </TooltipProvider>
               </ThemeProvider>
             </QueryProvider>

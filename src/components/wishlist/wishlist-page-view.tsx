@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, ShoppingBag, Trash2 } from "lucide-react";
+import { Heart, ShoppingCart, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { AppBreadcrumbs } from "@/components/navigation/app-breadcrumbs";
 import { Button } from "@/components/ui/button";
@@ -128,9 +128,9 @@ export function WishlistPageView({
                   onClick={() => onMoveToBag(item)}
                   className="w-full rounded-full text-xs font-semibold"
                 >
-                  <ShoppingBag className="size-3.5" aria-hidden="true" />
+                  <ShoppingCart className="size-3.5" aria-hidden="true" />
                   <span>
-                    {item.stockCount <= 0 ? "Sold Out" : "Move to Bag"}
+                    {item.stockCount <= 0 ? "Sold Out" : "Move to Cart"}
                   </span>
                 </Button>
               </div>

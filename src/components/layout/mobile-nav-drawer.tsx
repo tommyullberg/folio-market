@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, ShoppingBag, X } from "lucide-react";
+import { Heart, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -133,7 +133,7 @@ export function MobileNavDrawer({
 
           <Separator />
 
-          <nav aria-label="Account and bag">
+          <nav aria-label="Account and cart">
             <ul className="space-y-1">
               <li>
                 <Link
@@ -161,8 +161,8 @@ export function MobileNavDrawer({
                   className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-surface"
                 >
                   <span className="inline-flex items-center gap-2.5">
-                    <ShoppingBag className="size-4 text-muted-foreground" aria-hidden="true" />
-                    <span>Shopping Bag</span>
+                    <ShoppingCart className="size-4 text-muted-foreground" aria-hidden="true" />
+                    <span>Shopping Cart</span>
                   </span>
                   {cartCount > 0 ? (
                     <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-xs font-medium text-primary-foreground">

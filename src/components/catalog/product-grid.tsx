@@ -1,14 +1,21 @@
 "use client";
 
+import { useCallback, useMemo } from "react";
 import { ProductCard } from "@/components/catalog/product-card";
+import { useShopActions } from "@/hooks/use-shop-actions";
 import type { ProductSummary, ProductView } from "@/lib/schemas/catalog";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/store/hooks";
 
 export interface ProductGridProps {
   products: readonly ProductSummary[];
   view?: ProductView;
   wishlistedIds?: ReadonlySet<number>;
   onToggleWishlist?: (productId: number) => void;
+  onAddToCart?: (
+    product: ProductSummary,
+    sourceElement?: HTMLElement | null,
+  ) => void;
   columnsClassName?: string;
 }
 
@@ -17,8 +24,44 @@ export function ProductGrid({
   view = "grid",
   wishlistedIds,
   onToggleWishlist,
+  onAddToCart,
   columnsClassName,
 }: ProductGridProps) {
+  const wishlistItems = useAppSelector((state) => state.wishlist.items);
+  const { addProductToCart, toggleProductWishlist } = useShopActions();
+
+  const resolvedWishlistedIds = useMemo(() => {
+    if (wishlistedIds) {
+      return wishlistedIds;
+    }
+    return new Set(wishlistItems.map((item) => item.productId));
+  }, [wishlistedIds, wishlistItems]);
+
+  const handleToggleWishlist = useCallback(
+    (productId: number) => {
+      if (onToggleWishlist) {
+        onToggleWishlist(productId);
+        return;
+      }
+      const match = products.find((item) => item.id === productId);
+      if (match) {
+        toggleProductWishlist(match);
+      }
+    },
+    [onToggleWishlist, products, toggleProductWishlist],
+  );
+
+  const handleAddToCart = useCallback(
+    (product: ProductSummary, sourceElement?: HTMLElement | null) => {
+      if (onAddToCart) {
+        onAddToCart(product, sourceElement);
+        return;
+      }
+      addProductToCart(product);
+    },
+    [addProductToCart, onAddToCart],
+  );
+
   if (view === "list") {
     return (
       <div className="flex flex-col gap-4">
@@ -28,8 +71,9 @@ export function ProductGrid({
             product={product}
             view="list"
             priority={index < 2}
-            isWishlisted={wishlistedIds?.has(product.id) ?? false}
-            onToggleWishlist={onToggleWishlist}
+            isWishlisted={resolvedWishlistedIds.has(product.id)}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCart={handleAddToCart}
           />
         ))}
       </div>
@@ -49,8 +93,9 @@ export function ProductGrid({
           product={product}
           view="grid"
           priority={index < 4}
-          isWishlisted={wishlistedIds?.has(product.id) ?? false}
-          onToggleWishlist={onToggleWishlist}
+          isWishlisted={resolvedWishlistedIds.has(product.id)}
+          onToggleWishlist={handleToggleWishlist}
+          onAddToCart={handleAddToCart}
         />
       ))}
     </div>
