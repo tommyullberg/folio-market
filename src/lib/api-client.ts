@@ -12,6 +12,11 @@ import type {
   ProductsResponse,
   TaxonomyResponse,
 } from "@/lib/schemas/catalog";
+import {
+  type CreateOrderRequest,
+  type OrderConfirmation,
+  orderConfirmationSchema,
+} from "@/lib/schemas/checkout";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -109,4 +114,33 @@ export function fetchTaxonomy(signal?: AbortSignal): Promise<TaxonomyResponse> {
 
 export function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return fetchJson("/api/health", healthResponseSchema, signal);
+}
+
+export async function submitOrder(
+  payload: CreateOrderRequest,
+): Promise<OrderConfirmation> {
+  const response = await fetch("/api/orders", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed with status ${response.status}`;
+    try {
+      const errorBody = (await response.json()) as { error?: unknown };
+      if (typeof errorBody.error === "string" && errorBody.error.length > 0) {
+        errorMessage = errorBody.error;
+      }
+    } catch {
+      // Fall back to generic status error message
+    }
+    throw new ApiError(errorMessage, response.status);
+  }
+
+  const json: unknown = await response.json();
+  return orderConfirmationSchema.parse(json);
 }
