@@ -1,8 +1,10 @@
 "use client";
 
 import { CartPageView } from "@/components/cart/cart-page-view";
+import { StorefrontPageSkeleton } from "@/components/cart/storefront-page-skeleton";
 import { useShopActions } from "@/hooks/use-shop-actions";
 import {
+  selectCartHydrated,
   selectCartItems,
   selectCartPromoCode,
   useAppSelector,
@@ -11,6 +13,7 @@ import {
 export function ConnectedCartPage() {
   const items = useAppSelector(selectCartItems);
   const promoCode = useAppSelector(selectCartPromoCode);
+  const hydrated = useAppSelector(selectCartHydrated);
   const {
     updateItemQuantity,
     removeItemFromCart,
@@ -18,6 +21,12 @@ export function ConnectedCartPage() {
     clearPromo,
     emptyCart,
   } = useShopActions();
+
+  if (!hydrated && items.length === 0) {
+    return (
+      <StorefrontPageSkeleton label="Loading shopping cart" columns="split" />
+    );
+  }
 
   return (
     <CartPageView

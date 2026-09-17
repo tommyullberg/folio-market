@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { StorefrontPageSkeleton } from "@/components/cart/storefront-page-skeleton";
 import { CheckoutOrderSummary } from "@/components/checkout/checkout-order-summary";
 import { OrderConfirmationView } from "@/components/checkout/order-confirmation-view";
 import { AppBreadcrumbs } from "@/components/navigation/app-breadcrumbs";
@@ -35,7 +36,11 @@ import {
   type PaymentMethod,
 } from "@/lib/schemas/checkout";
 import { cn } from "@/lib/utils";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  selectCartHydrated,
+  useAppDispatch,
+  useAppSelector,
+} from "@/store/hooks";
 import { clearCart } from "@/store/slices/cart-slice";
 
 const PAYMENT_OPTIONS: readonly {
@@ -52,6 +57,7 @@ export function CheckoutForm() {
   const dispatch = useAppDispatch();
   const items = useAppSelector((state) => state.cart.items);
   const promoCode = useAppSelector((state) => state.cart.promoCode);
+  const hydrated = useAppSelector(selectCartHydrated);
   const { applyPromo, clearPromo } = useShopActions();
 
   const [confirmedOrder, setConfirmedOrder] =
@@ -132,6 +138,10 @@ export function CheckoutForm() {
       setServerError(message);
       toast.error(message);
     }
+  }
+
+  if (!hydrated && items.length === 0) {
+    return <StorefrontPageSkeleton label="Loading checkout" columns="split" />;
   }
 
   if (items.length === 0) {

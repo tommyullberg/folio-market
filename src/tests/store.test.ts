@@ -12,6 +12,7 @@ import {
   applyPromoCode,
   clearCart,
   clearPromoCode,
+  hydrateCart,
   removeFromCart,
   updateCartQuantity,
 } from "@/store/slices/cart-slice";
@@ -67,8 +68,15 @@ describe("Redux Toolkit store and persistence", () => {
     expect(store.getState().cart.items).toHaveLength(1);
     expect(store.getState().cart.items[0]?.quantity).toBe(3);
 
+    // Stock ceiling across sizes blocks adding size L while all 3 units are in size M
     store.dispatch(addToCart({ ...jacketItem, size: "L", quantity: 1 }));
+    expect(store.getState().cart.items).toHaveLength(1);
+
+    // Lowering size M to 2 frees 1 unit for size L
+    store.dispatch(updateCartQuantity({ productId: 15970, size: "M", quantity: 2 }));
+    store.dispatch(addToCart({ ...jacketItem, size: "L", quantity: 2 }));
     expect(store.getState().cart.items).toHaveLength(2);
+    expect(store.getState().cart.items[1]?.quantity).toBe(1);
 
     store.dispatch(applyPromoCode("folio10"));
     expect(store.getState().cart.promoCode).toBe("FOLIO10");
@@ -115,6 +123,26 @@ describe("Redux Toolkit store and persistence", () => {
     expect(store.getState().ui.cartPulseCounter).toBe(1);
     store.dispatch(closeCartDrawer());
     expect(store.getState().ui.cartDrawerOpen).toBe(false);
+  });
+
+  it("sanitizes stale out-of-stock and over-stock entries on hydrateCart", () => {
+    const store = makeStore();
+    store.dispatch(
+      hydrateCart({
+        items: [
+          { ...jacketItem, size: "M", quantity: 2, stockCount: 3 },
+          { ...jacketItem, size: "L", quantity: 4, stockCount: 3 },
+          { ...jacketItem, productId: 99999, size: "S", quantity: 1, stockCount: 0 },
+        ],
+        promoCode: "invalid-code",
+      }),
+    );
+
+    expect(store.getState().cart.hydrated).toBe(true);
+    expect(store.getState().cart.promoCode).toBeNull();
+    expect(store.getState().cart.items).toHaveLength(2);
+    expect(store.getState().cart.items[0]?.quantity).toBe(2);
+    expect(store.getState().cart.items[1]?.quantity).toBe(1);
   });
 
   it("recovers safely from corrupted localStorage payloads", () => {

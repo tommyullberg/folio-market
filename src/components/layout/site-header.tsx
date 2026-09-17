@@ -122,7 +122,7 @@ export function SiteHeader({
                 >
                   <Heart className="size-4" aria-hidden="true" />
                   {wishlistCount > 0 ? (
-                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-chrome-surface px-1 font-mono text-[10px] font-semibold text-chrome-foreground ring-2 ring-chrome">
+                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-chrome-foreground/90 px-1 font-mono text-[10px] font-bold text-chrome ring-2 ring-chrome">
                       {wishlistCount > 99 ? "99+" : wishlistCount}
                     </span>
                   ) : null}

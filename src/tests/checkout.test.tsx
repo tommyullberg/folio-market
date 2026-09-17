@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import {
   type OrderConfirmation,
 } from "@/lib/schemas/checkout";
 import { makeStore } from "@/store";
-import { addToCart } from "@/store/slices/cart-slice";
+import { addToCart, hydrateCart } from "@/store/slices/cart-slice";
 
 const sampleCartItem = {
   productId: 15970,
@@ -96,10 +96,26 @@ describe("Checkout flow", () => {
     expect(validKlarna.success).toBe(true);
   });
 
-  it("renders empty cart state when no items are in the cart", () => {
+  it("shows hydration skeleton before cart hydrates and empty state once hydrated", () => {
     const store = makeStore();
 
-    render(
+    const { rerender } = render(
+      <Provider store={store}>
+        <TooltipProvider>
+          <CheckoutForm />
+        </TooltipProvider>
+      </Provider>,
+    );
+
+    expect(
+      screen.getByRole("status", { name: "Loading checkout" }),
+    ).toBeInTheDocument();
+
+    act(() => {
+      store.dispatch(hydrateCart({ items: [], promoCode: null }));
+    });
+
+    rerender(
       <Provider store={store}>
         <TooltipProvider>
           <CheckoutForm />

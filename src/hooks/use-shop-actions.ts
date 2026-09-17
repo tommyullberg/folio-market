@@ -72,9 +72,41 @@ export function useShopActions() {
         return;
       }
 
-      const cartItem = productToCartItem(product, size, quantity);
+      const currentProductQty = cartItems
+        .filter((item) => item.productId === product.id)
+        .reduce((sum, item) => sum + item.quantity, 0);
+
+      if (currentProductQty >= product.stockCount) {
+        toast.warning(
+          `Maximum available stock (${product.stockCount}) is already in your cart`,
+          {
+            action: {
+              label: "View cart",
+              onClick: () => dispatch(openCartDrawer()),
+            },
+          },
+        );
+        return;
+      }
+
+      const remaining = product.stockCount - currentProductQty;
+      const addedQty = Math.min(quantity, remaining);
+      const cartItem = productToCartItem(product, size, addedQty);
       dispatch(addToCart(cartItem));
       dispatch(triggerCartPulse());
+
+      if (addedQty < quantity) {
+        toast.warning(
+          `Added ${addedQty} of ${product.title} — stock limit (${product.stockCount}) reached`,
+          {
+            action: {
+              label: "View cart",
+              onClick: () => dispatch(openCartDrawer()),
+            },
+          },
+        );
+        return;
+      }
 
       toast.success(`Added ${product.title} (${cartItem.size}) to cart`, {
         action: {
@@ -83,7 +115,7 @@ export function useShopActions() {
         },
       });
     },
-    [dispatch],
+    [cartItems, dispatch],
   );
 
   const updateItemQuantity = useCallback(
@@ -101,6 +133,21 @@ export function useShopActions() {
           },
         });
         return;
+      }
+
+      if (existing) {
+        const otherSizesQty = cartItems
+          .filter(
+            (item) => item.productId === productId && item.size !== size,
+          )
+          .reduce((sum, item) => sum + item.quantity, 0);
+        const maxForLine = Math.max(0, existing.stockCount - otherSizesQty);
+
+        if (quantity > maxForLine) {
+          toast.warning(
+            `Only ${existing.stockCount} available in stock for ${existing.title}`,
+          );
+        }
       }
 
       dispatch(updateCartQuantity({ productId, size, quantity }));
@@ -167,6 +214,23 @@ export function useShopActions() {
         return;
       }
 
+      const currentProductQty = cartItems
+        .filter((entry) => entry.productId === item.productId)
+        .reduce((sum, entry) => sum + entry.quantity, 0);
+
+      if (currentProductQty >= item.stockCount) {
+        toast.warning(
+          `Maximum available stock (${item.stockCount}) is already in your cart`,
+          {
+            action: {
+              label: "View cart",
+              onClick: () => dispatch(openCartDrawer()),
+            },
+          },
+        );
+        return;
+      }
+
       dispatch(
         addToCart({
           productId: item.productId,
@@ -191,7 +255,7 @@ export function useShopActions() {
         },
       });
     },
-    [dispatch],
+    [cartItems, dispatch],
   );
 
   const applyPromo = useCallback(

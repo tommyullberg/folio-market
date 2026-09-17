@@ -34,6 +34,10 @@ export function selectWishlistCount(state: RootState): number {
   return state.wishlist.items.length;
 }
 
+export function selectWishlistHydrated(state: RootState): boolean {
+  return state.wishlist.hydrated;
+}
+
 export function selectCartDrawerOpen(state: RootState): boolean {
   return state.ui.cartDrawerOpen;
 }

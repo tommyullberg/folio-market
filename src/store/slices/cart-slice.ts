@@ -15,12 +15,26 @@ const initialState: CartState = {
   hydrated: false,
 };
 
-function clampQuantity(quantity: number, stockCount: number): number {
-  const safeQuantity = Math.max(1, Math.floor(quantity));
-  if (stockCount > 0) {
-    return Math.min(safeQuantity, stockCount);
+function getOtherSizesQuantity(
+  items: readonly CartItem[],
+  productId: number,
+  excludeSize: string,
+): number {
+  let total = 0;
+  for (const item of items) {
+    if (item.productId === productId && item.size !== excludeSize) {
+      total += item.quantity;
+    }
   }
-  return safeQuantity;
+  return total;
+}
+
+function clampQuantity(quantity: number, maxAvailable: number): number {
+  const safeQuantity = Math.max(1, Math.floor(quantity));
+  if (maxAvailable > 0) {
+    return Math.min(safeQuantity, maxAvailable);
+  }
+  return 0;
 }
 
 export const cartSlice = createSlice({
@@ -31,13 +45,43 @@ export const cartSlice = createSlice({
       state,
       action: PayloadAction<{ items: CartItem[]; promoCode: string | null }>,
     ) {
-      state.items = action.payload.items;
+      const sanitized: CartItem[] = [];
+      const allocatedByProduct = new Map<number, number>();
+
+      for (const item of action.payload.items) {
+        if (item.stockCount <= 0) {
+          continue;
+        }
+        const used = allocatedByProduct.get(item.productId) ?? 0;
+        const remaining = item.stockCount - used;
+        if (remaining <= 0) {
+          continue;
+        }
+        const safeQty = clampQuantity(item.quantity, remaining);
+        if (safeQty <= 0) {
+          continue;
+        }
+        sanitized.push({ ...item, quantity: safeQty });
+        allocatedByProduct.set(item.productId, used + safeQty);
+      }
+
+      state.items = sanitized;
       state.promoCode = resolvePromoCode(action.payload.promoCode)?.code ?? null;
       state.hydrated = true;
     },
     addToCart(state, action: PayloadAction<CartItem>) {
       const incoming = action.payload;
       if (incoming.stockCount <= 0) {
+        return;
+      }
+
+      const otherSizesQty = getOtherSizesQuantity(
+        state.items,
+        incoming.productId,
+        incoming.size,
+      );
+      const maxForThisLine = Math.max(0, incoming.stockCount - otherSizesQty);
+      if (maxForThisLine <= 0) {
         return;
       }
 
@@ -51,13 +95,16 @@ export const cartSlice = createSlice({
         existing.unitPriceCents = incoming.unitPriceCents;
         existing.quantity = clampQuantity(
           existing.quantity + incoming.quantity,
-          incoming.stockCount,
+          maxForThisLine,
         );
       } else {
-        state.items.push({
-          ...incoming,
-          quantity: clampQuantity(incoming.quantity, incoming.stockCount),
-        });
+        const safeQty = clampQuantity(incoming.quantity, maxForThisLine);
+        if (safeQty > 0) {
+          state.items.push({
+            ...incoming,
+            quantity: safeQty,
+          });
+        }
       }
     },
     updateCartQuantity(
@@ -79,7 +126,17 @@ export const cartSlice = createSlice({
 
       const target = state.items[index];
       if (target) {
-        target.quantity = clampQuantity(quantity, target.stockCount);
+        const otherSizesQty = getOtherSizesQuantity(
+          state.items,
+          productId,
+          size,
+        );
+        const maxForThisLine = Math.max(0, target.stockCount - otherSizesQty);
+        if (maxForThisLine <= 0) {
+          state.items.splice(index, 1);
+          return;
+        }
+        target.quantity = clampQuantity(quantity, maxForThisLine);
       }
     },
     removeFromCart(
