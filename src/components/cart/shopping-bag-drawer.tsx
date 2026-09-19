@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, ShoppingCart, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { MouseEvent } from "react";
@@ -122,15 +123,25 @@ export function ShoppingBagDrawer({
               />
 
               <div className="space-y-3">
-                {items.map((item) => (
-                  <CartItemRow
-                    key={`${item.productId}:${item.size}`}
-                    item={item}
-                    onUpdateQuantity={onUpdateQuantity}
-                    onRemove={onRemoveItem}
-                    onNavigate={() => onOpenChange(false)}
-                  />
-                ))}
+                <AnimatePresence initial={false}>
+                  {items.map((item) => (
+                    <motion.div
+                      key={`${item.productId}:${item.size}`}
+                      layout
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: 24 }}
+                      transition={{ duration: 0.22 }}
+                    >
+                      <CartItemRow
+                        item={item}
+                        onUpdateQuantity={onUpdateQuantity}
+                        onRemove={onRemoveItem}
+                        onNavigate={() => onOpenChange(false)}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
             </div>
 

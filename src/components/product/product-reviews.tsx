@@ -1,4 +1,5 @@
 import { CheckCircle2, Star } from "lucide-react";
+import { RevealCard } from "@/components/motion/reveal";
 import type { ProductReview } from "@/lib/schemas/catalog";
 
 export interface ProductReviewsProps {
@@ -63,11 +64,9 @@ export function ProductReviews({
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {reviews.map((review) => (
-            <article
-              key={review.id}
-              className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5"
-            >
+          {reviews.map((review, index) => (
+            <RevealCard key={review.id} index={index} columns={2} className="flex">
+              <article className="flex w-full flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div
@@ -116,7 +115,8 @@ export function ProductReviews({
                   </span>
                 ) : null}
               </div>
-            </article>
+              </article>
+            </RevealCard>
           ))}
         </div>
       )}

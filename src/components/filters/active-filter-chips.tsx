@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import type { FilterPatch } from "@/components/filters/catalog-filter-sidebar";
 import { toggleArrayValue } from "@/lib/catalog-search-params";
 import type { CatalogFilterState } from "@/lib/catalog-search-params";
@@ -160,18 +161,25 @@ export function ActiveFilterChips({
       aria-label="Active filters"
       className="mb-4 flex flex-wrap items-center gap-2"
     >
-      {chips.map((chip) => (
-        <button
-          key={chip.id}
-          type="button"
-          onClick={chip.onRemove}
-          aria-label={`Remove filter ${chip.label}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-        >
-          <span>{chip.label}</span>
-          <X className="size-3 text-muted-foreground" aria-hidden="true" />
-        </button>
-      ))}
+      <AnimatePresence mode="popLayout" initial={false}>
+        {chips.map((chip) => (
+          <motion.button
+            key={chip.id}
+            layout
+            initial={{ opacity: 0, scale: 0.88 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.18 }}
+            type="button"
+            onClick={chip.onRemove}
+            aria-label={`Remove filter ${chip.label}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+          >
+            <span>{chip.label}</span>
+            <X className="size-3 text-muted-foreground" aria-hidden="true" />
+          </motion.button>
+        ))}
+      </AnimatePresence>
 
       <button
         type="button"

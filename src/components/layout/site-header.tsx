@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart, Menu, Search, ShoppingCart } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
@@ -17,6 +18,7 @@ import { NavLink } from "@/components/ui/nav-link";
 import { ActionTooltip } from "@/components/ui/tooltip";
 import {
   selectCartItemCount,
+  selectCartPulseCounter,
   selectWishlistCount,
   useAppDispatch,
   useAppSelector,
@@ -38,6 +40,7 @@ export function SiteHeader({
   const dispatch = useAppDispatch();
   const storeWishlistCount = useAppSelector(selectWishlistCount);
   const storeCartCount = useAppSelector(selectCartItemCount);
+  const cartPulseCounter = useAppSelector(selectCartPulseCounter);
 
   const wishlistCount = wishlistCountProp ?? storeWishlistCount;
   const cartCount = cartCountProp ?? storeCartCount;
@@ -121,11 +124,24 @@ export function SiteHeader({
                   aria-current={pathname === "/wishlist" ? "page" : undefined}
                 >
                   <Heart className="size-4" aria-hidden="true" />
-                  {wishlistCount > 0 ? (
-                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-chrome-foreground/90 px-1 font-mono text-[10px] font-bold text-chrome ring-2 ring-chrome">
-                      {wishlistCount > 99 ? "99+" : wishlistCount}
-                    </span>
-                  ) : null}
+                  <AnimatePresence initial={false}>
+                    {wishlistCount > 0 ? (
+                      <motion.span
+                        key="wishlist-badge"
+                        initial={{ scale: 0.4, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.4, opacity: 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 500,
+                          damping: 26,
+                        }}
+                        className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-chrome-foreground/90 px-1 font-mono text-[10px] font-bold text-chrome ring-2 ring-chrome"
+                      >
+                        {wishlistCount > 99 ? "99+" : wishlistCount}
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
                 </Link>
               </Button>
             </ActionTooltip>
@@ -145,11 +161,23 @@ export function SiteHeader({
                 className="relative rounded-full text-chrome-foreground hover:bg-white/10"
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
-                {cartCount > 0 ? (
-                  <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold text-primary-foreground ring-2 ring-chrome">
-                    {cartCount > 99 ? "99+" : cartCount}
-                  </span>
-                ) : null}
+                <AnimatePresence initial={false}>
+                  {cartCount > 0 ? (
+                    <motion.span
+                      key={`cart-badge-${cartPulseCounter}`}
+                      initial={{ scale: 0.65, opacity: 0.8 }}
+                      animate={{ scale: [1, 1.32, 1], opacity: 1 }}
+                      exit={{ scale: 0.4, opacity: 0 }}
+                      transition={{
+                        duration: 0.36,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-semibold text-primary-foreground ring-2 ring-chrome"
+                    >
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </motion.span>
+                  ) : null}
+                </AnimatePresence>
               </Button>
             </ActionTooltip>
           </div>

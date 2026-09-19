@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { ProductCard } from "@/components/catalog/product-card";
+import { RevealCard } from "@/components/motion/reveal";
 import { useShopActions } from "@/hooks/use-shop-actions";
 import type { ProductSummary, ProductView } from "@/lib/schemas/catalog";
 import { cn } from "@/lib/utils";
@@ -66,15 +67,16 @@ export function ProductGrid({
     return (
       <div className="flex flex-col gap-4">
         {products.map((product, index) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            view="list"
-            priority={index < 2}
-            isWishlisted={resolvedWishlistedIds.has(product.id)}
-            onToggleWishlist={handleToggleWishlist}
-            onAddToCart={handleAddToCart}
-          />
+          <RevealCard key={product.id} index={index} columns={1}>
+            <ProductCard
+              product={product}
+              view="list"
+              priority={index < 2}
+              isWishlisted={resolvedWishlistedIds.has(product.id)}
+              onToggleWishlist={handleToggleWishlist}
+              onAddToCart={handleAddToCart}
+            />
+          </RevealCard>
         ))}
       </div>
     );
@@ -88,15 +90,16 @@ export function ProductGrid({
       )}
     >
       {products.map((product, index) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          view="grid"
-          priority={index < 4}
-          isWishlisted={resolvedWishlistedIds.has(product.id)}
-          onToggleWishlist={handleToggleWishlist}
-          onAddToCart={handleAddToCart}
-        />
+        <RevealCard key={product.id} index={index} columns={4} className="flex">
+          <ProductCard
+            product={product}
+            view="grid"
+            priority={index < 4}
+            isWishlisted={resolvedWishlistedIds.has(product.id)}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCart={handleAddToCart}
+          />
+        </RevealCard>
       ))}
     </div>
   );

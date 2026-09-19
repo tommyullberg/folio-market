@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, ShoppingCart } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { CartItemRow } from "@/components/cart/cart-item-row";
 import { FreeShippingBar } from "@/components/cart/free-shipping-bar";
@@ -91,14 +92,24 @@ export function CartPageView({
             />
 
             <div className="space-y-3">
-              {items.map((item) => (
-                <CartItemRow
-                  key={`${item.productId}:${item.size}`}
-                  item={item}
-                  onUpdateQuantity={onUpdateQuantity}
-                  onRemove={onRemoveItem}
-                />
-              ))}
+              <AnimatePresence initial={false}>
+                {items.map((item) => (
+                  <motion.div
+                    key={`${item.productId}:${item.size}`}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: 24 }}
+                    transition={{ duration: 0.22 }}
+                  >
+                    <CartItemRow
+                      item={item}
+                      onUpdateQuantity={onUpdateQuantity}
+                      onRemove={onRemoveItem}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           </div>
 
