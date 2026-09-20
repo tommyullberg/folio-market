@@ -86,6 +86,7 @@ export function MobileBottomNav({
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                data-cart-target={tab.href === "/cart" ? "true" : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] transition-colors",

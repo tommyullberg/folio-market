@@ -2,9 +2,10 @@
 
 import { Check, Heart, ShoppingCart, Star, Truck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { getColorSwatchBackground } from "@/components/filters/color-swatch-map";
+import { useFlyToCart } from "@/components/motion/fly-to-cart-context";
 import { AppBreadcrumbs } from "@/components/navigation/app-breadcrumbs";
 import { ProductAccordion } from "@/components/product/product-accordion";
 import { ProductGallery } from "@/components/product/product-gallery";
@@ -16,7 +17,8 @@ import { buildCatalogBreadcrumbs } from "@/lib/breadcrumbs";
 import { formatPriceCents } from "@/lib/format";
 import type { ProductDetail } from "@/lib/schemas/catalog";
 import { cn } from "@/lib/utils";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { triggerCartPulse } from "@/store/slices/ui-slice";
 
 export interface ProductDetailViewProps {
   product: ProductDetail;
@@ -28,8 +30,11 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
   );
   const [justAdded, setJustAdded] = useState(false);
 
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
   const { addProductToCart, toggleProductWishlist } = useShopActions();
+  const { launchFlyToCart } = useFlyToCart();
 
   const isWishlisted = wishlistItems.some(
     (item) => item.productId === product.id,
@@ -52,6 +57,12 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
       return;
     }
     addProductToCart(product, selectedSize, 1);
+    launchFlyToCart({
+      imageUrl: product.imageUrl,
+      alt: product.title,
+      sourceElement: galleryRef.current,
+      onArrive: () => dispatch(triggerCartPulse()),
+    });
     setJustAdded(true);
     window.setTimeout(() => {
       setJustAdded(false);
@@ -63,7 +74,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
       <AppBreadcrumbs items={breadcrumbs} />
 
       <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-6">
+        <div ref={galleryRef} className="lg:col-span-6">
           <ProductGallery
             src={product.imageUrl}
             alt={product.title}

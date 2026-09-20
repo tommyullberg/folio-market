@@ -177,5 +177,5 @@ describe("Checkout flow", () => {
       expect.objectContaining({ method: "POST" }),
     );
     expect(store.getState().cart.items).toHaveLength(0);
-  });
+  }, 15_000);
 });

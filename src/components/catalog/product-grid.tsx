@@ -2,11 +2,13 @@
 
 import { useCallback, useMemo } from "react";
 import { ProductCard } from "@/components/catalog/product-card";
+import { useFlyToCart } from "@/components/motion/fly-to-cart-context";
 import { RevealCard } from "@/components/motion/reveal";
 import { useShopActions } from "@/hooks/use-shop-actions";
 import type { ProductSummary, ProductView } from "@/lib/schemas/catalog";
 import { cn } from "@/lib/utils";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { triggerCartPulse } from "@/store/slices/ui-slice";
 
 export interface ProductGridProps {
   products: readonly ProductSummary[];
@@ -28,8 +30,10 @@ export function ProductGrid({
   onAddToCart,
   columnsClassName,
 }: ProductGridProps) {
+  const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
   const { addProductToCart, toggleProductWishlist } = useShopActions();
+  const { launchFlyToCart } = useFlyToCart();
 
   const resolvedWishlistedIds = useMemo(() => {
     if (wishlistedIds) {
@@ -59,8 +63,16 @@ export function ProductGrid({
         return;
       }
       addProductToCart(product);
+      if (product.stockCount > 0 && sourceElement) {
+        launchFlyToCart({
+          imageUrl: product.imageUrl,
+          alt: product.title,
+          sourceElement,
+          onArrive: () => dispatch(triggerCartPulse()),
+        });
+      }
     },
-    [addProductToCart, onAddToCart],
+    [addProductToCart, dispatch, launchFlyToCart, onAddToCart],
   );
 
   if (view === "list") {

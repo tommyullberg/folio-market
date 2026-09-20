@@ -247,13 +247,15 @@
 }
 
 .rainbow-border-hover,
-.rainbow-border-always {
+.rainbow-border-always,
+[data-guide-active="true"] {
   position: relative;
   isolation: isolate;
 }
 
 .rainbow-border-hover::before,
-.rainbow-border-always::before {
+.rainbow-border-always::before,
+[data-guide-active="true"]::before {
   content: "";
   position: absolute;
   inset: -2px;
@@ -282,7 +284,8 @@
 }
 
 .rainbow-border-hover::after,
-.rainbow-border-always::after {
+.rainbow-border-always::after,
+[data-guide-active="true"]::after {
   content: "";
   position: absolute;
   inset: -3px;
@@ -313,14 +316,16 @@
 
 .rainbow-border-hover:hover:not(:disabled)::before,
 .rainbow-border-hover:focus-within::before,
-.rainbow-border-always::before {
+.rainbow-border-always::before,
+[data-guide-active="true"]::before {
   opacity: 1;
   animation: rainbow-border-spin 2.2s linear infinite;
 }
 
 .rainbow-border-hover:hover:not(:disabled)::after,
 .rainbow-border-hover:focus-within::after,
-.rainbow-border-always::after {
+.rainbow-border-always::after,
+[data-guide-active="true"]::after {
   opacity: 0.22;
   animation: rainbow-border-spin 2.2s linear infinite;
 }

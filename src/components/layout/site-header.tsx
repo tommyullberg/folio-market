@@ -56,6 +56,7 @@ export function SiteHeader({
                 variant="ghost"
                 size="icon"
                 onClick={() => setDrawerOpen(true)}
+                data-guide-target="mobile-menu"
                 aria-label="Open navigation menu"
                 aria-expanded={drawerOpen}
                 aria-controls={drawerId}
@@ -67,7 +68,11 @@ export function SiteHeader({
 
             <FolioLogo surface="chrome" size="default" />
 
-            <nav aria-label="Primary navigation" className="hidden lg:block">
+            <nav
+              aria-label="Primary navigation"
+              data-guide-target="header-nav"
+              className="hidden rounded-full p-0.5 lg:block"
+            >
               <ul className="flex items-center gap-1">
                 {DEPARTMENT_NAV_ITEMS.map((item) => {
                   const active = isNavItemActive(pathname, item);
@@ -86,6 +91,7 @@ export function SiteHeader({
           <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2">
             <HeaderSearchForm
               surface="chrome"
+              data-guide-target="header-search"
               className="hidden w-full max-w-xs md:block xl:max-w-sm"
             />
 
@@ -94,6 +100,7 @@ export function SiteHeader({
                 asChild
                 variant="ghost"
                 size="icon"
+                data-guide-target="mobile-search"
                 className="rounded-full text-chrome-foreground hover:bg-white/10 md:hidden"
               >
                 <Link href="/search" aria-label="Search catalog">

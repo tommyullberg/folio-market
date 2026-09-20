@@ -2,24 +2,39 @@
 
 import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import { cn } from "@/lib/utils";
+
+const INTRO_RAINBOW_DURATION_MS = 3300;
 
 export interface HeaderSearchFormProps {
   className?: string;
   surface?: "default" | "chrome";
   onSubmitted?: () => void;
+  "data-guide-target"?: string;
 }
 
 export function HeaderSearchForm({
   className,
   surface = "default",
   onSubmitted,
+  "data-guide-target": guideTarget,
 }: HeaderSearchFormProps) {
   const router = useRouter();
   const inputId = useId();
   const [query, setQuery] = useState("");
+  const [introRainbow, setIntroRainbow] = useState(true);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      setIntroRainbow(false);
+    }, INTRO_RAINBOW_DURATION_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -36,8 +51,13 @@ export function HeaderSearchForm({
     <form
       role="search"
       aria-label="Search catalog"
+      data-guide-target={guideTarget}
       onSubmit={handleSubmit}
-      className={cn("rainbow-border-hover rounded-full", className)}
+      className={cn(
+        "rainbow-border-hover rounded-full",
+        introRainbow && "rainbow-border-always",
+        className,
+      )}
     >
       <div
         className={cn(

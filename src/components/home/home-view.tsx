@@ -1,6 +1,7 @@
 import { BrandStrip } from "@/components/home/brand-strip";
 import { DepartmentGrid } from "@/components/home/department-grid";
 import type { FeaturedDepartmentItem } from "@/components/home/department-grid";
+import { FirstVisitGuide } from "@/components/home/first-visit-guide";
 import { HeroSection } from "@/components/home/hero-section";
 import { HomeProductStrip } from "@/components/home/home-product-strip";
 import { RevealSection } from "@/components/motion/reveal";
@@ -59,6 +60,7 @@ export function HomeView({
           products={onSaleProducts}
         />
       </RevealSection>
+      <FirstVisitGuide />
     </main>
   );
 }
