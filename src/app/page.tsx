@@ -11,6 +11,7 @@ export default async function HomePage() {
   const editorial = getCurrentSeasonalEditorial();
 
   const [
+    allProductsResult,
     seasonalHeroPool,
     seasonalTrendingPool,
     onSalePool,
@@ -23,6 +24,7 @@ export default async function HomePage() {
     accessoriesCountResult,
     accessoriesPreviewPool,
   ] = await Promise.all([
+    queryProducts(productQuerySchema.parse({ limit: 1 })),
     queryProducts(
       productQuerySchema.parse({
         season: editorial.seasonQuery,
@@ -164,15 +166,10 @@ export default async function HomePage() {
     },
   ];
 
-  const totalProducts =
-    apparelCountResult.total +
-    footwearCountResult.total +
-    accessoriesCountResult.total;
-
   return (
     <HomeView
       editorial={editorial}
-      totalProducts={totalProducts > 0 ? totalProducts : seasonalTrendingPool.total}
+      totalProducts={allProductsResult.total}
       showcaseProducts={showcaseProducts}
       departments={departments}
       trendingProducts={trendingProducts}

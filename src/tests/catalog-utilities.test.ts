@@ -17,6 +17,7 @@ import {
   IMAGE_PRESETS,
   myntraImageLoader,
 } from "@/lib/image-url";
+import { anonymizeOrderContact, maskEmail } from "@/lib/order-privacy";
 import { getCurrentSeasonalEditorial } from "@/lib/season";
 import { makeStore } from "@/store";
 import {
@@ -238,5 +239,34 @@ describe("Catalog search params and Redux selectors", () => {
     store.dispatch(triggerCartPulse());
     expect(selectCartDrawerOpen(store.getState())).toBe(true);
     expect(selectCartPulseCounter(store.getState())).toBe(1);
+  });
+});
+
+describe("Order privacy anonymization", () => {
+  it("masks personal email, name, street address, and postal code before persistence", () => {
+    expect(maskEmail("elena.lindqvist@example.com")).toBe("el***@example.com");
+    expect(maskEmail("invalid")).toBe("***@redacted.invalid");
+
+    const anonymized = anonymizeOrderContact({
+      customerEmail: "elena.lindqvist@example.com",
+      firstName: "Elena",
+      lastName: "Lindqvist",
+      addressLine1: "Vasagatan 16, Apt 4B",
+      addressLine2: "Floor 4",
+      city: "Stockholm",
+      postalCode: "111 20",
+      country: "Sweden",
+    });
+
+    expect(anonymized).toEqual({
+      customerEmail: "el***@example.com",
+      firstName: "E***",
+      lastName: "L***",
+      addressLine1: "Vas***",
+      addressLine2: "***",
+      city: "Stockholm",
+      postalCode: "11***",
+      country: "Sweden",
+    });
   });
 });

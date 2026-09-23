@@ -60,6 +60,7 @@
     "drizzle-kit": "^0.31.11",
     "husky": "^9.1.7",
     "jsdom": "^27.0.0",
+    "msw": "^2.15.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "tailwindcss": "^4.1.0",

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { eq, inArray, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { orderItems, orders, products } from "@/db/schema";
@@ -9,6 +9,11 @@ import {
   resolvePromoCode,
   STANDARD_SHIPPING_CENTS,
 } from "@/lib/cart-pricing";
+import { deriveRatingAndStock } from "@/lib/catalog-seed-helpers";
+import {
+  anonymizeOrderContact,
+  MAX_RETAINED_DEMO_ORDERS,
+} from "@/lib/order-privacy";
 import {
   createOrderRequestSchema,
   orderConfirmationSchema,
@@ -144,20 +149,21 @@ export async function POST(request: Request) {
 
       const totalCents = discountedSubtotalCents + shippingCents;
       const orderNumber = generateOrderNumber();
+      const anonymized = anonymizeOrderContact(input);
 
       const [insertedOrder] = await tx
         .insert(orders)
         .values({
           orderNumber,
           status: "confirmed",
-          customerEmail: input.customerEmail,
-          firstName: input.firstName,
-          lastName: input.lastName,
-          addressLine1: input.addressLine1,
-          addressLine2: input.addressLine2 || null,
-          city: input.city,
-          postalCode: input.postalCode,
-          country: input.country,
+          customerEmail: anonymized.customerEmail,
+          firstName: anonymized.firstName,
+          lastName: anonymized.lastName,
+          addressLine1: anonymized.addressLine1,
+          addressLine2: anonymized.addressLine2,
+          city: anonymized.city,
+          postalCode: anonymized.postalCode,
+          country: anonymized.country,
           deliveryMethod: input.deliveryMethod,
           paymentMethod: input.paymentMethod,
           promoCode: appliedPromoCode,
@@ -187,27 +193,76 @@ export async function POST(request: Request) {
       );
 
       for (const [productId, totalQty] of requestedByProduct.entries()) {
+        const product = productMap.get(productId);
+        const remaining = (product?.stockCount ?? 0) - totalQty;
+        const baselineStock = Math.max(
+          4,
+          deriveRatingAndStock(productId).stockCount,
+        );
+        const nextStock = remaining <= 0 ? baselineStock : remaining;
+
         await tx
           .update(products)
           .set({
-            stockCount: sql`GREATEST(0, ${products.stockCount} - ${totalQty})`,
+            stockCount: nextStock,
             updatedAt: new Date(),
           })
           .where(eq(products.id, productId));
+      }
+
+      const staleOrders = await tx
+        .select({ id: orders.id })
+        .from(orders)
+        .orderBy(desc(orders.createdAt), desc(orders.id))
+        .offset(MAX_RETAINED_DEMO_ORDERS);
+
+      if (staleOrders.length > 0) {
+        const staleOrderIds = staleOrders.map((row) => row.id);
+        const staleItems = await tx
+          .select({
+            productId: orderItems.productId,
+            quantity: orderItems.quantity,
+          })
+          .from(orderItems)
+          .where(inArray(orderItems.orderId, staleOrderIds));
+
+        const restoreByProduct = new Map<number, number>();
+        for (const item of staleItems) {
+          restoreByProduct.set(
+            item.productId,
+            (restoreByProduct.get(item.productId) ?? 0) + item.quantity,
+          );
+        }
+
+        for (const [productId, restoreQty] of restoreByProduct.entries()) {
+          const baselineStock = Math.max(
+            4,
+            deriveRatingAndStock(productId).stockCount,
+          );
+          await tx
+            .update(products)
+            .set({
+              stockCount: sql`LEAST(${baselineStock}, ${products.stockCount} + ${restoreQty})`,
+              updatedAt: new Date(),
+            })
+            .where(eq(products.id, productId));
+        }
+
+        await tx.delete(orders).where(inArray(orders.id, staleOrderIds));
       }
 
       return orderConfirmationSchema.parse({
         orderNumber: insertedOrder.orderNumber,
         status: insertedOrder.status,
         createdAt: insertedOrder.createdAt.toISOString(),
-        customerEmail: insertedOrder.customerEmail,
-        firstName: insertedOrder.firstName,
-        lastName: insertedOrder.lastName,
-        addressLine1: insertedOrder.addressLine1,
-        addressLine2: insertedOrder.addressLine2,
-        city: insertedOrder.city,
-        postalCode: insertedOrder.postalCode,
-        country: insertedOrder.country,
+        customerEmail: input.customerEmail,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        addressLine1: input.addressLine1,
+        addressLine2: input.addressLine2 || null,
+        city: input.city,
+        postalCode: input.postalCode,
+        country: input.country,
         deliveryMethod: input.deliveryMethod,
         paymentMethod: input.paymentMethod,
         promoCode: insertedOrder.promoCode,
