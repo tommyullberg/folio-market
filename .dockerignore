@@ -6,6 +6,7 @@
 node_modules
 coverage
 data
+docs
 .env
 .env.*
 !.env.example
