@@ -2,7 +2,7 @@
 
 # FOLIO MARKET
 
-**Full-Stack Scandinavian Editorial E-Commerce Storefront**
+**Full-Stack Fashion & Lifestyle E-Commerce Storefront**
 
 Built with Next.js 16 (App Router), TypeScript, PostgreSQL 17, Drizzle ORM, Redux Toolkit, TanStack Query, and Motion.
 
@@ -38,7 +38,7 @@ Built with Next.js 16 (App Router), TypeScript, PostgreSQL 17, Drizzle ORM, Redu
 
 ## Overview
 
-Folio Market is a production-structured full-stack fashion and lifestyle e-commerce storefront backed by a real PostgreSQL catalog of **2,840 products** and **7,132 customer reviews**. It pairs a Scandinavian editorial visual system (Warm Stone & Charcoal in light mode, Deep Graphite & Terracotta in dark mode) with full-text faceted search, URL-synchronized filters, persistent Redux Toolkit cart/wishlist state, transactional checkout, and GPU-accelerated Motion interactions.
+Folio Market is a production-structured full-stack fashion and lifestyle e-commerce storefront backed by a real PostgreSQL catalog of **2,840 products** and **7,132 customer reviews**. It pairs a clean, modern visual system (Warm Stone & Charcoal in light mode, Deep Graphite & Terracotta in dark mode) with full-text faceted search, URL-synchronized filters, persistent Redux Toolkit cart/wishlist state, transactional checkout, and GPU-accelerated Motion interactions.
 
 ### Storefront Preview
 
@@ -189,7 +189,7 @@ Because Folio Market runs as a live public portfolio storefront backed by a real
 - **Rolling 5-Order Retention Cap**: Each checkout transaction automatically prunes any orders older than the 5 most recent (`MAX_RETAINED_DEMO_ORDERS = 5`), preventing unbounded database growth while keeping `order_items` clean via `ON DELETE CASCADE`.
 - **Self-Healing Inventory**: When older demo orders roll off the 5-order retention window, their purchased quantities are atomically restored to `products.stock_count` (capped at each item's deterministic baseline). If a visitor purchases the final unit of an item, stock immediately replenishes back to its deterministic baseline (`deriveRatingAndStock`) so subsequent visitors never encounter an exhausted demo catalog.
 - **Promo Codes for Testing**: Try `FOLIO10` (10% off), `WELCOME10` (10% off), or `WINTER15` (15% off) in the cart drawer, `/cart`, or `/checkout`.
-- **Seasonal Preview Easter Egg**: Hold **Ctrl + Double-Click** (or **Cmd + Double-Click** on macOS) on the top Hero season badge (e.g. `AW26 / Winter Edit`) to cycle live between `Winter`, `Spring`, `Summer`, and `Autumn` editorials and seasonal product selections.
+- **Seasonal Preview Easter Egg**: Hold **Ctrl + Double-Click** (or **Cmd + Double-Click** on macOS) on the top Hero season badge (e.g. `AW26 / Winter Edit`) to cycle live between `Winter`, `Spring`, `Summer`, and `Autumn` themes and seasonal product selections.
 
 </details>
 

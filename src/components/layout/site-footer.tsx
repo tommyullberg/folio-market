@@ -6,6 +6,7 @@ import { NavLink } from "@/components/ui/nav-link";
 import { Separator } from "@/components/ui/separator";
 
 const CURRENT_YEAR = new Date().getFullYear();
+const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "1.0.0";
 
 export function SiteFooter() {
   return (
@@ -48,7 +49,10 @@ export function SiteFooter() {
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="text-xs text-chrome-muted">
               <p>
-                &copy; {CURRENT_YEAR} Folio Market.
+                &copy; {CURRENT_YEAR} Folio Market.{" "}
+                <span className="font-mono text-[10px] text-chrome-muted/80">
+                  v{APP_VERSION}
+                </span>
               </p>
               <p className="text-[9px] text-chrome-muted font-mono">
                 <a href="http://www.github.com/tommyullberg/folio-market" target="_blank" className="underline">Project</a> by Tommy Ullberg &ndash;&nbsp;
