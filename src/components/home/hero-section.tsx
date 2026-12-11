@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { SeasonBadgeSwitcher } from "@/components/home/season-badge-switcher";
 import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StudioImageFrame } from "@/components/ui/studio-image-frame";
 import { formatPriceCents } from "@/lib/format";
@@ -26,9 +26,10 @@ export function HeroSection({
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <StaggerGroup className="space-y-6 lg:col-span-6" staggerDelay={0.08}>
           <StaggerItem>
-            <Badge variant="outline" className="font-mono tracking-[0.16em] uppercase">
-              {editorial.eyebrow}
-            </Badge>
+            <SeasonBadgeSwitcher
+              season={editorial.season}
+              eyebrow={editorial.eyebrow}
+            />
           </StaggerItem>
 
           <StaggerItem>

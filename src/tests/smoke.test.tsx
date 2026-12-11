@@ -1,10 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HomeView } from "@/components/home/home-view";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ProductSummary } from "@/lib/schemas/catalog";
 import { getCurrentSeasonalEditorial } from "@/lib/season";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 const sampleProduct: ProductSummary = {
   id: 15970,

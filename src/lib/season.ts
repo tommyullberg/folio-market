@@ -1,4 +1,11 @@
-export type EditorialSeason = "spring" | "summer" | "fall" | "winter";
+export const EDITORIAL_SEASONS = [
+  "spring",
+  "summer",
+  "fall",
+  "winter",
+] as const;
+
+export type EditorialSeason = (typeof EDITORIAL_SEASONS)[number];
 
 export interface SeasonalEditorialConfig {
   season: EditorialSeason;
@@ -12,13 +19,38 @@ export interface SeasonalEditorialConfig {
   trendingTypes: string;
 }
 
-export function getCurrentSeasonalEditorial(
+export function parseEditorialSeason(
+  value: string | null | undefined,
+): EditorialSeason | null {
+  if (!value) {
+    return null;
+  }
+  const normalized = value.trim().toLowerCase();
+  if (
+    normalized === "spring" ||
+    normalized === "summer" ||
+    normalized === "fall" ||
+    normalized === "winter"
+  ) {
+    return normalized;
+  }
+  return null;
+}
+
+export function getNextEditorialSeason(
+  current: EditorialSeason,
+): EditorialSeason {
+  const index = EDITORIAL_SEASONS.indexOf(current);
+  return EDITORIAL_SEASONS[(index + 1) % EDITORIAL_SEASONS.length] ?? "winter";
+}
+
+export function getSeasonalEditorialBySeason(
+  season: EditorialSeason,
   date: Date = new Date(),
 ): SeasonalEditorialConfig {
-  const month = date.getMonth() + 1;
   const shortYear = String(date.getFullYear()).slice(-2);
 
-  if (month >= 3 && month <= 5) {
+  if (season === "spring") {
     return {
       season: "spring",
       eyebrow: `SS${shortYear} / Spring Edit`,
@@ -28,13 +60,13 @@ export function getCurrentSeasonalEditorial(
       ctaLabel: "Shop Spring Edit",
       ctaHref: "/search?season=spring",
       seasonQuery: "spring,summer",
-      heroTypes: "jackets,shirts,casual-shoes,sports-shoes,backpacks,watches",
+      heroTypes: "dresses,tops,jackets,shirts,bra,sweatshirts,tshirts",
       trendingTypes:
-        "jackets,shirts,tshirts,jeans,casual-shoes,sports-shoes,backpacks,watches,sunglasses",
+        "jackets,shirts,tshirts,jeans,bra,casual-shoes,sports-shoes,backpacks,watches,sunglasses",
     };
   }
 
-  if (month >= 6 && month <= 8) {
+  if (season === "summer") {
     return {
       season: "summer",
       eyebrow: `SS${shortYear} / Summer Edit`,
@@ -44,13 +76,13 @@ export function getCurrentSeasonalEditorial(
       ctaLabel: "Shop Summer Edit",
       ctaHref: "/search?season=summer",
       seasonQuery: "summer,spring",
-      heroTypes: "tshirts,shirts,sunglasses,casual-shoes,sports-shoes,watches",
+      heroTypes: "dresses,tops,shirts,bra,tshirts,tunics,jeggings",
       trendingTypes:
-        "tshirts,shirts,shorts,dresses,casual-shoes,sports-shoes,sunglasses,watches,handbags",
+        "tshirts,shirts,shorts,dresses,bra,jeggings,watches,sunglasses",
     };
   }
 
-  if (month >= 9 && month <= 11) {
+  if (season === "fall") {
     return {
       season: "fall",
       eyebrow: `AW${shortYear} / Autumn Edit`,
@@ -60,9 +92,9 @@ export function getCurrentSeasonalEditorial(
       ctaLabel: "Shop Autumn Edit",
       ctaHref: "/search?season=fall",
       seasonQuery: "fall,winter",
-      heroTypes: "jackets,sweatshirts,sweaters,casual-shoes,sports-shoes,backpacks,watches",
+      heroTypes: "jackets,sweaters,bra,sweatshirts,dresses,tops,shirts",
       trendingTypes:
-        "jackets,sweatshirts,sweaters,jeans,trousers,casual-shoes,sports-shoes,backpacks,watches,scarves",
+        "jackets,sweatshirts,sweaters,jeans,bra,trousers,casual-shoes,sports-shoes,backpacks,watches,scarves",
     };
   }
 
@@ -75,8 +107,25 @@ export function getCurrentSeasonalEditorial(
     ctaLabel: "Shop Winter Edit",
     ctaHref: "/search?season=winter",
     seasonQuery: "winter,fall",
-    heroTypes: "jackets,sweaters,sweatshirts,casual-shoes,backpacks,watches,scarves",
+    heroTypes: "jackets,sweaters,bra,sweatshirts,dresses,tops,shirts",
     trendingTypes:
-      "jackets,sweaters,sweatshirts,jeans,trousers,casual-shoes,sports-shoes,backpacks,watches,scarves",
+      "jackets,sweaters,bra,sweatshirts,jeans,trousers,casual-shoes,sports-shoes,backpacks,watches,scarves",
   };
+}
+
+export function getCurrentSeasonalEditorial(
+  date: Date = new Date(),
+): SeasonalEditorialConfig {
+  const month = date.getMonth() + 1;
+
+  if (month >= 3 && month <= 5) {
+    return getSeasonalEditorialBySeason("spring", date);
+  }
+  if (month >= 6 && month <= 8) {
+    return getSeasonalEditorialBySeason("summer", date);
+  }
+  if (month >= 9 && month <= 11) {
+    return getSeasonalEditorialBySeason("fall", date);
+  }
+  return getSeasonalEditorialBySeason("winter", date);
 }

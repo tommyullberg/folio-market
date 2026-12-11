@@ -3,16 +3,32 @@ import { HomeView } from "@/components/home/home-view";
 import { queryProducts } from "@/lib/catalog-queries";
 import { pickRandomSubset } from "@/lib/format";
 import { productQuerySchema } from "@/lib/schemas/catalog";
-import { getCurrentSeasonalEditorial } from "@/lib/season";
+import {
+  getCurrentSeasonalEditorial,
+  getSeasonalEditorialBySeason,
+  parseEditorialSeason,
+} from "@/lib/season";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const editorial = getCurrentSeasonalEditorial();
+interface HomePageProps {
+  searchParams: Promise<{ season?: string | string[] }>;
+}
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const resolvedSearchParams = await searchParams;
+  const rawSeason = Array.isArray(resolvedSearchParams.season)
+    ? resolvedSearchParams.season[0]
+    : resolvedSearchParams.season;
+  const overrideSeason = parseEditorialSeason(rawSeason);
+  const editorial = overrideSeason
+    ? getSeasonalEditorialBySeason(overrideSeason)
+    : getCurrentSeasonalEditorial();
 
   const [
     allProductsResult,
-    seasonalHeroPool,
+    womenHeroPool,
+    menHeroPool,
     seasonalTrendingPool,
     onSalePool,
     apparelCountResult,
@@ -27,10 +43,21 @@ export default async function HomePage() {
     queryProducts(productQuerySchema.parse({ limit: 1 })),
     queryProducts(
       productQuerySchema.parse({
+        gender: "women",
         season: editorial.seasonQuery,
         type: editorial.heroTypes,
         inStock: true,
-        limit: 20,
+        limit: 24,
+        sort: "rating-desc",
+      }),
+    ),
+    queryProducts(
+      productQuerySchema.parse({
+        gender: "men",
+        season: editorial.seasonQuery,
+        type: editorial.heroTypes,
+        inStock: true,
+        limit: 16,
         sort: "rating-desc",
       }),
     ),
@@ -115,7 +142,13 @@ export default async function HomePage() {
     ),
   ]);
 
-  const showcaseProducts = pickRandomSubset(seasonalHeroPool.items, 4);
+  const womenHeroPicks = pickRandomSubset(womenHeroPool.items, 3);
+  const menHeroPicks = pickRandomSubset(menHeroPool.items, 1);
+  const combinedHero = [...womenHeroPicks, ...menHeroPicks];
+  const showcaseProducts = pickRandomSubset(
+    combinedHero.length > 0 ? combinedHero : seasonalTrendingPool.items,
+    4,
+  );
   const heroIds = new Set(showcaseProducts.map((item) => item.id));
 
   const trendingCandidates = seasonalTrendingPool.items.filter(
